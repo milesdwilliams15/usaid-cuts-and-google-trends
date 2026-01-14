@@ -1,0 +1,391 @@
+
+## Setup
+
+```{r}
+library(tidyverse)
+library(here)
+
+google_usaid_dt <- read_csv(
+  here("_data", "gtrends_usaid_2025.csv") 
+)
+google_dem_dt <- read_csv(
+  here("_data", "gtrends_democracy_2025.csv")
+)
+google_cor_dt <- read_csv(
+  here("_data", "gtrends_corruption_2025.csv")
+)
+usaid_dt <- read_csv(
+  here("_data", "us_foreign_aid_country.csv")
+)
+```
+
+## Cleaning
+
+```{r}
+## clean up names in usaid data
+usaid_dt <- usaid_dt |>
+  janitor::clean_names()
+```
+
+```{r}
+## get country codes in google data
+google_dt <- list(google_cor_dt, google_dem_dt, google_usaid_dt) |>
+  reduce(full_join)
+google_dt <- google_dt |>
+  mutate(
+    ccode = countrycode::countrycode(country, "country.name", "cown")
+  )
+
+## get country codes in usaid data
+usaid_dt <- usaid_dt |>
+  mutate(
+    year = fiscal_year,
+    ccode = countrycode::countrycode(country_name, "country.name", "cown")
+  )
+```
+
+```{r}
+## merge them!
+left_join(
+  usaid_dt |>
+    drop_na(ccode) |>
+    filter(year %in% c("2024", "2025")),
+  google_dt |>
+    drop_na(ccode),
+  by = "ccode"
+) -> dt
+```
+
+```{r}
+## reshape
+dt |>
+  group_by(country_name) |>
+  summarize(
+    ccode = unique(ccode),
+    region = unique(region_name),
+    income_group = unique(income_group_acronym),
+    obligations_2024 = sum(constant_amount[year == "2024" & transaction_type_id == 2]),
+    obligations_2025 = sum(constant_amount[year == "2025" & transaction_type_id == 2]),
+    disbursed_2024 = sum(constant_amount[year == "2024" & transaction_type_id == 3]),
+    disbursed_2025 = sum(constant_amount[year == "2025" & transaction_type_id == 3]),
+    across(
+      ends_with("_hits"),
+      ~ ifelse(
+          .x == "<1", "0", .x
+        ) |> as.numeric() |>
+          median()
+    ),
+    .groups = "drop"
+  ) -> dt
+```
+
+
+```{r}
+## save for later use
+write_csv(
+  dt,
+  here("_data", "merged_usaid_trends_24-25.csv")
+)
+```
+
+
+## Explore
+
+```{r}
+ggplot(dt) +
+  aes(
+    x = asinh(obligations_2024),
+    y = asinh(usaid_hits)
+  ) +
+  geom_point() +
+  geom_smooth(method = "gam")
+```
+
+
+
+```{r}
+dt |>
+  mutate(
+    aid_dep = asinh(disbursed_2024),
+    aid_short = asinh(disbursed_2025) - asinh(obligations_2025)
+  ) -> dt
+
+list(
+  asinh(usaid_hits) ~ aid_dep + aid_short,
+  asinh(democracy_hits) ~ aid_dep + aid_short,
+  asinh(corruption_hits) ~ aid_dep + aid_short
+) |>
+  map(~ lm(.x, data = dt) |> summary())
+```
+
+## Rescale USAID and DOGE
+
+```{r}
+gtrends_usaid <- read_csv(
+  here("_data", "gtrends_usaid_2025.csv")
+)
+gtrends_doge <- read_csv(
+  here("_data", "gtrends_doge_2025.csv")
+)
+gtrends_pct <- read_csv(
+  here("_data", "gtrends_usaid_doge_pct_2025.csv")
+)
+
+gtrends_dt <- list(
+  gtrends_usaid,
+  gtrends_doge,
+  gtrends_pct
+) |> reduce(full_join, by = "country")
+
+gtrends_dt <- gtrends_dt |>
+  mutate(
+    across(
+      ends_with("_hits"),
+      ~ ifelse(.x == "<1", "0", .x) |>
+        as.numeric() |>
+        replace_na(0)
+    ),
+    across(
+      ends_with("_pct"),
+      ~ str_remove_all(.x, "%") |>
+        as.numeric() |>
+        replace_na(0)
+    )
+  )
+
+gtrends_dt <- gtrends_dt |>
+  mutate(
+    doge_hits = ifelse(
+      usaid_pct == 0, doge_hits,
+      usaid_hits * (doge_pct / usaid_pct) 
+    )
+  )
+
+gtrends_dt <- gtrends_dt |>
+  mutate(
+    ccode = countrycode::countrycode(country, "country.name", "cown")
+  )
+
+```
+
+
+```{r}
+usaid_dt <- read_csv(
+  here("_data", "us_foreign_aid_country.csv")
+) |>
+  janitor::clean_names()
+
+## get country codes in usaid data
+usaid_dt <- usaid_dt |>
+  mutate(
+    year = fiscal_year,
+    ccode = countrycode::countrycode(country_name, "country.name", "cown")
+  )
+```
+
+
+```{r}
+## merge them!
+left_join(
+  usaid_dt |>
+    drop_na(ccode) |>
+    filter(year %in% c("2024", "2025")),
+  gtrends_dt |>
+    drop_na(ccode),
+  by = "ccode"
+) -> dt
+```
+
+```{r}
+## reshape
+dt |>
+  group_by(country_name) |>
+  summarize(
+    ccode = unique(ccode),
+    region = unique(region_name),
+    income_group = unique(income_group_acronym),
+    obligations_2024 = sum(constant_amount[year == "2024" & transaction_type_id == 2]),
+    obligations_2025 = sum(constant_amount[year == "2025" & transaction_type_id == 2]),
+    disbursed_2024 = sum(constant_amount[year == "2024" & transaction_type_id == 3]),
+    disbursed_2025 = sum(constant_amount[year == "2025" & transaction_type_id == 3]),
+    across(
+      ends_with("_hits"),
+      unique
+    ),
+    .groups = "drop"
+  ) -> dt
+```
+
+
+
+```{r}
+ggplot(dt) +
+  aes(asinh(usaid_hits), asinh(doge_hits)) +
+  geom_point() +
+  geom_smooth(method = "gam")
+```
+
+
+
+```{r}
+library(estimatr)
+dt |>
+  mutate(
+    aid_dep = asinh(disbursed_2024),
+    aid_short = asinh(obligations_2025) - asinh(disbursed_2025)
+  ) -> dt
+list(
+  asinh(usaid_hits) ~ 
+    aid_dep + aid_short,
+  asinh(doge_hits) ~
+    aid_dep + aid_short
+) |>
+  map(
+    ~ lm_robust(.x, data = dt, se_type = "stata") |>
+      summary()
+  )
+```
+
+Bring in some covariates:
+
+```{r}
+library(globalmacrodata)
+gm <- gmd(version = "2025_12") |>
+  filter(year %in% 2024:2025)
+gm <- gm |>
+  transmute(
+    ccode = countrycode::countrycode(
+      ISO3, "iso3c", "cown"
+    ),
+    year,
+    pop,
+    rGDP_USD
+  ) 
+
+gm |>
+  group_by(ccode) |>
+  summarize(
+    pop_2024 = median(pop[year == 2024], na.rm = T),
+    pop_2025 = median(pop[year == 2025], na.rm = T),
+    gdp_2024 = median(rGDP_USD[year == 2024], na.rm = T),
+    gdp_2025 = median(rGDP_USD[year == 2025], na.rm = T)
+  ) -> gm
+
+dt |>
+  left_join(
+    gm
+  ) -> dt
+```
+
+```{r}
+list(
+  asinh(usaid_hits) ~
+    aid_dep,
+  asinh(usaid_hits) ~
+    aid_short,
+  asinh(usaid_hits) ~
+    aid_dep + aid_short,
+  asinh(usaid_hits) ~ 
+    aid_dep + aid_short + pop + gdp,
+  asinh(doge_hits) ~
+    aid_dep,
+  asinh(doge_hits) ~
+    aid_short,
+  asinh(doge_hits) ~
+    aid_dep + aid_short,
+  asinh(doge_hits) ~
+    aid_dep + aid_short + pop + gdp
+) |>
+  map(
+    ~ lm_robust(
+        .x, 
+        data = dt |>
+          mutate(
+            aid_dep = asinh(disbursed_2024 / gdp_2024),
+            aid_short = asinh(obligations_2025) - asinh(disbursed_2025),
+            pop = asinh(pop_2024),
+            gdp = asinh(gdp_2024)
+          ), 
+        se_type = "stata"
+      )
+  ) -> fits
+
+1:length(fits) |>
+  map_dfr(
+    ~ fits[[.x]] |>
+      estimatr::tidy() |>
+      mutate(
+        model = paste0(
+          "(", 1:8, ") ", 
+          rep(c("USAID", "DOGE"), each = 4)
+        )[.x],
+        N = fits[[.x]]$nobs
+      )
+  ) -> fits_tbl
+```
+
+
+```{r}
+#| fig-height: 5
+#| fig-width: 8
+library(ggregtab)
+
+ggregtab(
+  fits_tbl,
+  ratio = 2/2
+) +
+  scale_y_discrete(
+    labels = c(
+      "GDP (asinh)",
+      "Pop (asinh)",
+      "2025 Aid Shortfall",
+      "2024 Aid Dependence",
+      "Control"
+    )
+  ) +
+  labs(
+    title = "Table 1: OLS estimates with HC1 standard errors"
+  )
+```
+
+
+```{r}
+usaid_trend <- read_csv(
+  here("_data", "gtrends_usaid_2004-2025.csv")
+)
+
+usaid_trend <- usaid_trend |>
+  mutate(
+    month = lubridate::ym(month),
+    usaid_hits = as.numeric(usaid_hits) |>
+      replace_na(0)
+  )
+
+
+```
+
+
+```{r}
+#| fig-height: 4.5
+#| fig-width: 7
+library(ggrepel)
+ggplot(usaid_trend) +
+  aes(month, usaid_hits) +
+  geom_line(
+    linewidth = 1
+  ) +
+  geom_text_repel(
+    data = . %>% filter(usaid_hits == max(usaid_hits)),
+    aes(
+      label = "End of USAID\nannounced"
+    ),
+    nudge_x = -2000,
+    nudge_y = 1
+  ) +
+  labs(
+    x = NULL,
+    y = NULL,
+    title = "Monthly Google Trend Hits for USAID"
+  )
+```
+

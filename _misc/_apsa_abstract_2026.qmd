@@ -1,0 +1,8 @@
+---
+title: "APSA Abstract 2026"
+format: html
+---
+
+U.S. Aid Cuts and the Attention Economy
+
+Abstract: How did the sudden closure of the United States Agency for International Development (USAID) affect the salience of U.S. foreign aid in recipient countries? Using real-time Google analytics data, this study shows that global awareness of USAID reached higher levels than ever in 2025 following its announced closure. Further, salience spiked the most in countries most dependent on U.S. foreign aid in 2024 and in those that saw the deepest shortfall in 2025 disbursements relative to obligations. Further supporting aid cuts as the mechanism driving international attention, interest in the Department of Government Efficiency (DOGE) similarly spiked most in countries where 2025 disbursements fell short of obligations, though no relationship was observed with 2024 aid dependence. These findings show that the decision to cut U.S. foreign aid did more than nearly any previous intervention to drive greater attention toward U.S. foreign aid policy, with obvious implications for U.S. influence and its global image.
