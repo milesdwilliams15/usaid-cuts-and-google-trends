@@ -389,3 +389,10 @@ ggplot(usaid_trend) +
   )
 ```
 
+```{r}
+write_csv(
+  dt,
+  here("_data", "merged_usaid_trends_24-25.csv")
+)
+```
+

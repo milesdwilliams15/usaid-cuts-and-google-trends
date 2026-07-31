@@ -1,0 +1,200 @@
+---
+title: "Data Cleaning"
+author: "Miles Williams"
+format: html
+---
+
+## Setup
+
+Open the 'tidyverse' and 'here' packages for syntax and file navigation. Open 'globalmacrodata' for macro econ covariates.
+
+```{r}
+library(tidyverse)
+library(here)
+library(globalmacrodata)
+```
+
+## Data
+
+Read in datasets on google search hits downloaded from google trends, US foreign assitance data from foreignassitance.gov, and macro econ data from the gmd() function.
+
+```{r}
+## data from google trends
+gtrends_usaid <- read_csv(
+  here("_data", "gtrends_usaid_2025.csv")
+)
+gtrends_doge <- read_csv(
+  here("_data", "gtrends_doge_2025.csv")
+)
+gtrends_pct <- read_csv(
+  here("_data", "gtrends_usaid_doge_pct_2025.csv")
+)
+
+## data on us foreign assistance
+usaid_dt <- read_csv(
+  here("_data", "us_foreign_aid_country.csv")
+)
+
+## macro data from global macro database
+gm <- gmd(version = "current") |>
+  filter(year %in% 2024:2025)
+```
+
+## Merge
+
+First, clean and merge google trend data.
+
+```{r}
+## join them together by country name
+gtrends_dt <- list(
+  gtrends_usaid,
+  gtrends_doge,
+  gtrends_pct
+) |> reduce(full_join, by = "country")
+
+## adjust hit values
+gtrends_dt <- gtrends_dt |>
+  mutate(
+    # deal with <1 labels so hits are numeric
+    across(
+      ends_with("_hits"),
+      ~ ifelse(.x == "<1", "0", .x) |>
+        as.numeric() |>
+        replace_na(0)
+    ),
+    
+    # remove percent labels from percentages
+    across(
+      ends_with("_pct"),
+      ~ str_remove_all(.x, "%") |>
+        as.numeric() |>
+        replace_na(0)
+    ),
+    
+    # rescale hists for 'doge' relative to 'usaid'
+    doge_hits = ifelse(
+      usaid_pct == 0, doge_hits,
+      usaid_hits * (doge_pct / usaid_pct) 
+    ),
+    
+    # add cow codes for merging
+    ccode = countrycode::countrycode(country, "country.name", "cown")
+  )
+```
+
+Prepare the US aid data.
+
+```{r}
+## clean up variable names
+usaid_dt <- usaid_dt |>
+  janitor::clean_names()
+
+## add cow codes for merging
+usaid_dt <- usaid_dt |>
+  filter(country_code != "SDF") |>
+  mutate(
+    year = fiscal_year,
+    ccode = countrycode::countrycode(country_name, "country.name", "cown")
+  )
+```
+
+Prepare macro econ covariates.
+
+```{r}
+gm |> 
+  ## filter to 2024-2025
+  filter(year %in% 2024:2025) |>
+  
+  ## reduce to needed variables
+  transmute(
+    # get cow codes for merging
+    ccode = countrycode::countrycode(
+      ISO3, "iso3c", "cown"
+    ),
+    # also keep year, population, and GDP
+    year,
+    pop,
+    rGDP_USD
+  ) |>
+  ## group by country and make wider
+  group_by(ccode) |>
+  summarize(
+    pop_2024 = median(pop[year == 2024], na.rm = T),
+    pop_2025 = median(pop[year == 2025], na.rm = T),
+    gdp_2024 = median(rGDP_USD[year == 2024], na.rm = T),
+    gdp_2025 = median(rGDP_USD[year == 2025], na.rm = T)
+  ) -> gm
+```
+
+Merge the data.
+
+```{r}
+## join trends data to US aid data for 2024-2025
+left_join(
+  usaid_dt |>
+    drop_na(ccode) |>
+    filter(year %in% c("2024", "2025")),
+  gtrends_dt |>
+    drop_na(ccode),
+  by = "ccode"
+) -> dt
+
+## now reshape so that the country is the unit of analysis
+dt |>
+  group_by(country_name) |>
+  summarize(
+    ccode = unique(ccode),
+    region = unique(region_name),
+    income_group = unique(income_group_acronym),
+    obligations_2024 = sum(constant_amount[year == "2024" & transaction_type_id == 2]),
+    obligations_2025 = sum(constant_amount[year == "2025" & transaction_type_id == 2]),
+    disbursed_2024 = sum(constant_amount[year == "2024" & transaction_type_id == 3]),
+    disbursed_2025 = sum(constant_amount[year == "2025" & transaction_type_id == 3]),
+    across(
+      ends_with("_hits"),
+      unique
+    ),
+    .groups = "drop"
+  ) -> dt
+
+## merge in macro data
+dt |>
+  left_join(
+    gm
+  ) -> dt
+```
+
+
+## Clean
+
+Check for duplicates.
+
+```{r}
+dt |> nrow()
+dt |> distinct(ccode) |> nrow()
+## none found
+```
+
+Create aid variables.
+
+```{r}
+dt |>
+  mutate(
+    # aid dependence in 2024
+    aid_dep = asinh(disbursed_2024),
+    
+    # aid shortfall in 2025
+    aid_short = asinh(obligations_2025) - asinh(disbursed_2025)
+  ) -> dt
+```
+
+
+
+## Save
+
+```{r}
+write_csv(
+  dt,
+  here("_data", "_analysis_data.csv")
+)
+```
