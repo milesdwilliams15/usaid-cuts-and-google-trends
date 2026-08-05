@@ -1,0 +1,34 @@
+---
+title: "Title Here"
+author: "Author Name"
+date: `r Sys.Date()`
+date-format: long
+abstract: '**Abstract:** Abstractions to the max.'
+format: 
+  docx:
+    reference-doc: _template.docx
+    number-sections: false
+    number-depth: 3
+    fig-dpi: 500
+    fig-align: center
+    abstract-title: ''
+execute: 
+  echo: false
+  warning: false
+  message: false
+bibliography: 04_report/ref.tex
+---
+
+**Keywords:** Key, word
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+```
+
+**Key words**: International Order, International Cooperation, International Conflict, Ideology, Governance 
+
+---
+
+**AI Disclosure:** *Claude Sonnet 5 was used to assist in the preparation of this manuscript. Tasks for which it was used include those that supported the writing process (proofreading, generating recommended copyedits, and drafting isolated passages) and annotating replication code. The bulk of the writing, literature search, and generated analysis code were performed by a human researcher. Any AI output was thoroughly reviewed, and in the case of generated prose and code annotations, it was often heavily edited before approval and incorporation by the PI.*
+
+---

@@ -1,0 +1,6 @@
+---
+title: "Title Here"
+format: 
+  docx:
+    reference-doc: _template.docx
+---

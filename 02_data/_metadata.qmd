@@ -1,0 +1,12 @@
+---
+title: Metadata
+author: "Author Name"
+format: 
+  docx:
+    reference-doc: _template.docx
+---
+
+## Executive Summary
+
+## Variable Names and Definitions
+

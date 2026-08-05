@@ -6,38 +6,50 @@ format: html
 
 ## Setup
 
-Open the 'tidyverse' and 'here' packages for syntax and file navigation. Open 'globalmacrodata' for macro econ covariates.
+Open the 'tidyverse' and 'here' packages for syntax and file navigation. Open 'globalmacrodata' for macro econ covariates, 'peacesciencer' for alliances, and 'troopsdata' for US troop deployments
 
 ```{r}
 library(tidyverse)
 library(here)
 library(globalmacrodata)
+library(peacesciencer)
+library(troopdata)
 ```
 
 ## Data
 
-Read in datasets on google search hits downloaded from google trends, US foreign assitance data from foreignassitance.gov, and macro econ data from the gmd() function.
+Read in datasets on google search hits downloaded from google trends, US foreign assistance data from foreignassitance.gov, macro econ data from the gmd() function, ATOP alliance data from peacesciencer, and troop data.
 
 ```{r}
 ## data from google trends
 gtrends_usaid <- read_csv(
-  here("_data", "gtrends_usaid_2025.csv")
+  here("02_data", "gtrends_usaid_2025.csv")
 )
 gtrends_doge <- read_csv(
-  here("_data", "gtrends_doge_2025.csv")
+  here("02_data", "gtrends_doge_2025.csv")
 )
 gtrends_pct <- read_csv(
-  here("_data", "gtrends_usaid_doge_pct_2025.csv")
+  here("02_data", "gtrends_usaid_doge_pct_2025.csv")
 )
 
 ## data on us foreign assistance
 usaid_dt <- read_csv(
-  here("_data", "us_foreign_aid_country.csv")
+  here("02_data", "us_foreign_aid_country.csv")
 )
 
 ## macro data from global macro database
 gm <- gmd(version = "current") |>
   filter(year %in% 2024:2025)
+
+## alliance data
+al <- create_dyadyears() |>
+  add_atop_alliance() |>
+  filter(year == 2018) |> # impute 2018 values to 2025
+  mutate(year = 2025)
+
+## troop data
+tr <- get_troopdata() |>
+  filter(year == 2025) 
 ```
 
 ## Merge
@@ -126,6 +138,26 @@ gm |>
   ) -> gm
 ```
 
+Prepare ATOP data.
+
+```{r}
+## just need US dyads
+al |> 
+  filter(ccode1 == 2) |>
+  select(-ccode1, -year) |>
+  rename(ccode = ccode2) -> al
+```
+
+Prepare troop data.
+
+```{r}
+## don't need iso3c, region, year, and countryname columns
+tr |>
+  select(-iso3c, -region, -year, -countryname) -> tr
+```
+
+
+
 Merge the data.
 
 ```{r}
@@ -162,6 +194,14 @@ dt |>
   left_join(
     gm
   ) -> dt
+
+## merge in alliance data
+dt |>
+  left_join(al) -> dt
+
+## merge in troop data
+dt |>
+  left_join(tr) -> dt
 ```
 
 
@@ -175,26 +215,12 @@ dt |> distinct(ccode) |> nrow()
 ## none found
 ```
 
-Create aid variables.
-
-```{r}
-dt |>
-  mutate(
-    # aid dependence in 2024
-    aid_dep = asinh(disbursed_2024),
-    
-    # aid shortfall in 2025
-    aid_short = asinh(obligations_2025) - asinh(disbursed_2025)
-  ) -> dt
-```
-
-
 
 ## Save
 
 ```{r}
 write_csv(
   dt,
-  here("_data", "_analysis_data.csv")
+  here("02_data", "_analysis_data.csv")
 )
 ```

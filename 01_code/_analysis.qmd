@@ -1,0 +1,83 @@
+---
+title: "Data Analysis"
+author: "Miles Williams"
+format: html
+---
+
+## Setup
+
+```{r}
+library(tidyverse)
+library(here)
+library(coolorrr)
+library(estimatr)
+library(mgcv)
+set_palette()
+set_theme()
+update_theme(axis.title = element_text(hjust = .5))
+saveit <- function(name, ht = 4, wd = 6) {
+  ggsave(
+    filename = here("03_output", name),
+    height = ht,
+    width = wd,
+    dpi = 500
+  )
+}
+```
+
+## Data
+
+```{r}
+dt <- read_csv(here("02_data", "_analysis_data.csv"))
+```
+
+## Explore
+
+```{r}
+
+```
+
+## Figures
+
+```{r}
+#| fig-height: 4
+#| fig-width: 6
+usaid_trend <- read_csv(
+  here("02_data", "gtrends_usaid_2004-2025.csv")
+)
+
+usaid_trend <- usaid_trend |>
+  mutate(
+    month = lubridate::ym(month),
+    usaid_hits = as.numeric(usaid_hits) |>
+      replace_na(0)
+  )
+library(ggrepel)
+ggplot(usaid_trend) +
+  aes(month, usaid_hits) +
+  geom_line(
+    linewidth = 1
+  ) +
+  geom_text_repel(
+    data = . %>% filter(usaid_hits == max(usaid_hits)),
+    aes(
+      label = "End of USAID\nannounced"
+    ),
+    nudge_x = -2000,
+    nudge_y = 1
+  ) +
+  labs(
+    x = NULL,
+    y = NULL,
+    title = "Monthly Google Trend Hits for USAID"
+  )
+saveit("usaid_trend.png")
+```
+
+## Analysis
+
+```{r}
+
+```
+
+
