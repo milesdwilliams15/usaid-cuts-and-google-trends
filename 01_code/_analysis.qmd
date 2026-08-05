@@ -11,9 +11,11 @@ library(tidyverse)
 library(here)
 library(coolorrr)
 library(estimatr)
-library(mgcv)
+library(ggregtab)
+library(socsci)
+library(sjPlot)
 set_palette()
-set_theme()
+coolorrr::set_theme()
 update_theme(axis.title = element_text(hjust = .5))
 saveit <- function(name, ht = 4, wd = 6) {
   ggsave(
@@ -34,7 +36,8 @@ dt <- read_csv(here("02_data", "_analysis_data.csv"))
 ## Explore
 
 ```{r}
-
+hist(dt$usaid_hits)
+hist(asinh(dt$usaid_hits))
 ```
 
 ## Figures
@@ -76,8 +79,131 @@ saveit("usaid_trend.png")
 
 ## Analysis
 
-```{r}
+Predicting usaid hits:
 
+```{r}
+list(
+  asinh(usaid_hits) ~ asinh(obligations_2025) + 
+    asinh(obligations_2024),
+  asinh(usaid_hits) ~ asinh(disbursed_2025) +
+    asinh(disbursed_2024),
+  asinh(usaid_hits) ~ asinh(troops_ad) + 
+    atop_defense,
+  asinh(usaid_hits) ~ asinh(troops_ad) + 
+    atop_defense,
+  asinh(usaid_hits) ~ asinh(obligations_2025) + 
+    asinh(obligations_2024) +
+    asinh(troops_ad) + atop_defense,
+  asinh(usaid_hits) ~ asinh(disbursed_2025) +
+    asinh(disbursed_2024) +
+    asinh(troops_ad) + atop_defense,
+  asinh(usaid_hits) ~ asinh(obligations_2025) + 
+    asinh(obligations_2024) +
+    asinh(gdp_2024) + asinh(pop_2024) +
+    asinh(troops_ad) + atop_defense,
+  asinh(usaid_hits) ~ asinh(disbursed_2025) +
+    asinh(disbursed_2024) +
+    asinh(gdp_2024) + asinh(pop_2024) +
+    asinh(troops_ad) + atop_defense
+  ) -> form_list
+  
+1:length(form_list) |>
+  map_dfr(
+    ~ lm(form_list[[.x]], data = dt) %>%
+      tidy_coeftest(
+        vcov. = sandwich::vcovHC(.),
+        model = paste0("Model ", .x)
+      )
+  ) -> model_list
+
+model_list |>
+  mutate(
+    term = frcode(
+      term == "asinh(pop_2024)" ~ "Population",
+      term == "asinh(gdp_2024)" ~ "GDP",
+      term == "atop_defense" ~ "US Allies",
+      term == "asinh(troops_ad)" ~ "Troops",
+      term == "asinh(disbursed_2024)" ~ "Disbursed 2024",
+      term == "asinh(disbursed_2025)" ~ "Disbursed 2025",
+      term == "asinh(obligations_2024)" ~ "Obligated 2024",
+      term == "asinh(obligations_2025)" ~ "Obligated 2025",
+      term == "(Intercept)" ~ "Constant"
+    )
+  ) -> model_list
 ```
 
+
+```{r}
+#| fig-height: 6
+#| fig-width: 8
+
+model_list |>
+  arrange(desc(term)) |>
+  ggregtab(ratio = .75) 
+saveit("reg_table_usaid.png", 6, 8)
+```
+
+Predicting doge hits:
+
+```{r}
+list(
+  asinh(doge_hits) ~ asinh(obligations_2025) + 
+    asinh(obligations_2024),
+  asinh(doge_hits) ~ asinh(disbursed_2025) +
+    asinh(disbursed_2024),
+  asinh(doge_hits) ~ asinh(troops_ad) + 
+    atop_defense,
+  asinh(doge_hits) ~ asinh(troops_ad) + 
+    atop_defense,
+  asinh(doge_hits) ~ asinh(obligations_2025) + 
+    asinh(obligations_2024) +
+    asinh(troops_ad) + atop_defense,
+  asinh(doge_hits) ~ asinh(disbursed_2025) +
+    asinh(disbursed_2024) +
+    asinh(troops_ad) + atop_defense,
+  asinh(doge_hits) ~ asinh(obligations_2025) + 
+    asinh(obligations_2024) +
+    asinh(gdp_2024) + asinh(pop_2024) +
+    asinh(troops_ad) + atop_defense,
+  asinh(doge_hits) ~ asinh(disbursed_2025) +
+    asinh(disbursed_2024) +
+    asinh(gdp_2024) + asinh(pop_2024) +
+    asinh(troops_ad) + atop_defense
+  ) -> form_list
+  
+1:length(form_list) |>
+  map_dfr(
+    ~ lm(form_list[[.x]], data = dt) %>%
+      tidy_coeftest(
+        vcov. = sandwich::vcovHC(.),
+        model = paste0("Model ", .x)
+      )
+  ) -> model_list
+
+model_list |>
+  mutate(
+    term = frcode(
+      term == "asinh(pop_2024)" ~ "Population",
+      term == "asinh(gdp_2024)" ~ "GDP",
+      term == "atop_defense" ~ "US Allies",
+      term == "asinh(troops_ad)" ~ "Troops",
+      term == "asinh(disbursed_2024)" ~ "Disbursed 2024",
+      term == "asinh(disbursed_2025)" ~ "Disbursed 2025",
+      term == "asinh(obligations_2024)" ~ "Obligated 2024",
+      term == "asinh(obligations_2025)" ~ "Obligated 2025",
+      term == "(Intercept)" ~ "Constant"
+    )
+  ) -> model_list
+```
+
+
+```{r}
+#| fig-height: 6
+#| fig-width: 8
+
+model_list |>
+  arrange(desc(term)) |>
+  ggregtab(ratio = .75) 
+saveit("reg_table_doge.png", 6, 8)
+```
 
