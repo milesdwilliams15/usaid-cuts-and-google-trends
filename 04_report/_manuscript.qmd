@@ -23,6 +23,7 @@ bibliography: ../04_report/_ref.bib
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+
 add_fig <- function(name) {
   knitr::include_graphics(
     here::here(
@@ -32,13 +33,30 @@ add_fig <- function(name) {
 }
 ```
 
-
----
+------------------------------------------------------------------------
 
 **AI Disclosure:** *Claude Sonnet 5 was used to assist in the preparation of this manuscript. Tasks for which it was used include those that supported the writing process (proofreading, generating recommended copyedits, and drafting isolated passages) and annotating replication code. The bulk of the writing, literature search, and generated analysis code were performed by a human researcher. Any AI output was thoroughly reviewed, and in the case of generated prose and code annotations, it was often heavily edited before approval and incorporation by the PI.*
 
----
+------------------------------------------------------------------------
 
+# Introduction
+
+In 2025 when the United States made sweeping cuts to its foreign aid and dismantled its premier aid agency, the United States Agency for International Development (USAID), it flared quite the media storm. More attention was paid to USAID at that moment than ever before since the dawn of the internet age, as the data in Figure 1 makes plain. It shows the 0-100 Google Trend index for searches for the agency by month from 2004 to the end of 2025. The announcement of USAID's closure coincided with the largest spike in the agency's salience ever seen in the over 20 years that Google has tracked internet trends. Was this spike in attention uniform across the globe, or concentrated in places that might cause damage to the United States' image and soft power?
+
+```{r}
+#| fig-cap: "**Figure 1:** The monthly Google Trend index for United States Agency for International Development from 2004 to the end of 2025 shows an unprecedented spike in global salience at the time of its announced closure."
+add_fig("usaid_trend.png")
+```
+
+Foreign aid donors have long sought to make themselves visible to their recipient countries [@dietrich2018foreign]. They do so by branding their supplies with logos, among other forms of outreach, with the presumed goal of improving the donor's image and generating soft power. Research validating this approach, however, remains sparse, and what evidence exists is either isolated to informational experiments in individual countries [@dietrich2015foreign; @dietrich2018foreign] or natural experiments that occur during the collection of cross-national surveys [@blair2022foreign]. For the US in particular, the data is mixed. A recent review of the literature notes that aid can fuel anti-Americanism in some contexts, while it improves perceptions of the US in others [@dreher2024aid].
+
+The chief hurdle in testing the soft power implications of foreign aid is identifying a clear quantifiable and generalizable signal of awareness. Randomized field experiments artificially expose subjects to information about aid projects they may not have come across otherwise, and these studies are often limited to a single country. Natural experiments with cross-national surveys often never ask respondents directly about their attitudes toward specific aid projects or whether they are aware of such projects since this was never a goal behind these surveys in the first place. These quasi-experimental studies are by definition *ad hoc*, making opportunistic use of the timing or location of aid projects to assess their effect on general attitudes toward the donor. Both randomized trials and natural experiments are further limited with respect to time. For the former, the issue is that field experiments take time to implement. For the latter, the issue is that researchers cannot control the timing and location of a causal event of interest, nor are they guaranteed that a relevant and representative cross-country survey will be in the field at the right place at the right time. Last but not least, field experiments can be expensive.
+
+In this study, I propose another approach for assessing the soft power implications of cuts to US foreign assistance that does not suffer from these limitations: a cross-national study of the salience of USAID in US foreign aid recipients supported by Google Trends data. To be sure, this approach has its own limitations, but given the timeliness and importance of this issue, the advantages are clear: a representative cross-country sample and free to access data that is available now. With such data it is possible to quickly and cheaply assess not just the salience of USAID's closure across the globe, but specifically if salience was concentrated in places that are uniquely inconvenient to US interests or directly hostile to the *status quo ante* goal of using aid to draw attention to US beneficence.
+
+# Motivation
+
+# Data and Methods
 
 # Analysis
 
@@ -47,10 +65,11 @@ add_fig <- function(name) {
 add_fig("reg_table_usaid.png")
 ```
 
-
 ```{r}
 #| fig-cap: "Table 2: OLS estimates for regression models predicting Google Trends for the United States Agency for International Development. Sample either restricted to countries with more than 50% internet usage in 2024 (9-10) or controlling for percent internet users (11-12). Robust standard errors (in parentheses)."
 add_fig("reg_table_usaid_2.png")
 ```
+
+# Conclusion
 
 # References
