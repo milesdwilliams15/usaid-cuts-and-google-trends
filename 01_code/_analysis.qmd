@@ -78,10 +78,64 @@ ggplot(usaid_trend) +
   labs(
     x = NULL,
     y = NULL,
-    title = "Monthly Google Trend Hits for USAID"
+    subtitle = "Monthly Google Trend Hits for USAID"
   )
 saveit("usaid_trend.png")
 ```
+
+```{r}
+#| fig-height: 4
+#| fig-width: 6
+
+ggplot(dt) +
+  aes(usaid_hits) +
+  geom_histogram() +
+  labs(
+    x = "Distribution of Google Trends Index for USAID",
+    y = NULL
+  )
+saveit("usaid_histogram.png")
+```
+
+```{r}
+#| fig-height: 4
+#| fig-width: 6
+
+ggplot(dt) +
+  aes(pct_users, usaid_hits) +
+  geom_point(color = "gray") +
+  labs(
+    x = "Internet %",
+    y = "Google Trends Index\nfor USAID"
+  ) +
+  geom_smooth(
+    method = "lm",
+    se = F,
+    color = "black"
+  )
+saveit("usaid_by_internet.png")
+```
+
+
+```{r}
+#| fig-height: 4
+#| fig-width: 6
+
+ggplot(dt) +
+  aes(pct_users, log(gdp_2024 / pop_2024)) +
+  geom_point(color = "gray") +
+  geom_smooth(
+    method = "lm",
+    se = F,
+    color = "black"
+  ) +
+  labs(
+    x = "Internet %",
+    y = "GDP/capita (log)"
+  )
+saveit("income_by_internet.png")
+```
+
 
 ## Analysis
 
@@ -89,31 +143,31 @@ Predicting usaid hits:
 
 ```{r}
 list(
-  usaid_hits ~ disbursed_shortfall,
-  usaid_hits ~ obligated_shortfall,
+  usaid_hits ~ asinh(disbursed_2024),
+  usaid_hits ~ asinh(obligations_2024),
   usaid_hits ~ asinh(troops_ad) + atop_defense,
   usaid_hits ~ asinh(troops_ad) + atop_defense,
-  usaid_hits ~ disbursed_shortfall +
+  usaid_hits ~ asinh(disbursed_2024) +
     asinh(troops_ad) + atop_defense,
-  usaid_hits ~ obligated_shortfall +
+  usaid_hits ~ asinh(obligations_2024) +
     asinh(troops_ad) + atop_defense,
-  usaid_hits ~ disbursed_shortfall +
-    asinh(gdp_2025) + asinh(pop_2025) +
+  usaid_hits ~ asinh(disbursed_2024) +
+    asinh(gdp_2024) + asinh(pop_2024) +
     asinh(troops_ad) + atop_defense,
-  usaid_hits ~ obligated_shortfall +
-    asinh(gdp_2025) + asinh(pop_2025) +
+  usaid_hits ~ asinh(obligations_2024) +
+    asinh(gdp_2024) + asinh(pop_2024) +
     asinh(troops_ad) + atop_defense,
-  usaid_hits ~ disbursed_shortfall +
-    asinh(gdp_2025) + asinh(pop_2025) +
+  usaid_hits ~ asinh(disbursed_2024) +
+    asinh(gdp_2024) + asinh(pop_2024) +
     asinh(troops_ad) + atop_defense,
-  usaid_hits ~ obligated_shortfall +
-    asinh(gdp_2025) + asinh(pop_2025) +
+  usaid_hits ~ asinh(obligations_2024) +
+    asinh(gdp_2024) + asinh(pop_2024) +
     asinh(troops_ad) + atop_defense,
-  usaid_hits ~ disbursed_shortfall +
-    asinh(gdp_2025) + asinh(pop_2025) +
+  usaid_hits ~ asinh(disbursed_2024) +
+    asinh(gdp_2024) + asinh(pop_2024) +
     asinh(troops_ad) + atop_defense + pct_users,
-  usaid_hits ~ obligated_shortfall +
-    asinh(gdp_2025) + asinh(pop_2025) +
+  usaid_hits ~ asinh(obligations_2024) +
+    asinh(gdp_2024) + asinh(pop_2024) +
     asinh(troops_ad) + atop_defense + pct_users
   ) -> form_list
   
@@ -123,14 +177,14 @@ list(
         if(.x < 9 | .x > 10) {
         lm(form_list[[.x]], data = dt) %>%
           tidy_coeftest(
-            vcov. = sandwich::vcovHC(.),
+            vcov. = sandwich::vcovBS(., R = 10000),
             model = .x
           )
       } else {
         lm(form_list[[.x]], 
            data = filter(dt, pct_users > 50)) %>%
           tidy_coeftest(
-            vcov. = sandwich::vcovHC(.),
+            vcov. = sandwich::vcovBS(., R = 10000),
             model = .x
           )
       }
@@ -141,12 +195,12 @@ model_list |>
   mutate(
     term = frcode(
       term == "pct_users" ~ "Internet %",
-      term == "asinh(pop_2025)" ~ "Population",
-      term == "asinh(gdp_2025)" ~ "GDP",
+      term == "asinh(pop_2024)" ~ "Population",
+      term == "asinh(gdp_2024)" ~ "GDP",
       term == "atop_defense" ~ "US Allies",
       term == "asinh(troops_ad)" ~ "Troops",
-      term == "obligated_shortfall" ~ "Shortfall (Obligated)",
-      term == "disbursed_shortfall" ~ "Shortfall (Disbursed)",
+      term == "asinh(obligations_2024)" ~ "Obligations",
+      term == "asinh(disbursed_2024)" ~ "Disbursements",
       term == "(Intercept)" ~ "Constant"
     )
   ) -> model_list

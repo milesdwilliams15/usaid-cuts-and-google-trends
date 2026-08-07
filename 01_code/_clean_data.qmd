@@ -35,7 +35,7 @@ gtrends_pct <- read_csv(
 
 ## data on us foreign assistance
 usaid_dt <- read_csv(
-  here("02_data", "us_foreign_aid_country.csv")
+  here("02_data", "us_foreign_aid_country_8-7-2026.csv")
 )
 
 ## macro data from global macro database

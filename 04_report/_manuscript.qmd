@@ -52,7 +52,9 @@ Foreign aid donors have long sought to make themselves visible to their recipien
 
 The chief hurdle in testing the soft power implications of foreign aid is identifying a clear quantifiable and generalizable signal of awareness. Randomized field experiments artificially expose subjects to information about aid projects they may not have come across otherwise, and these studies are often limited to a single country. Natural experiments with cross-national surveys often never ask respondents directly about their attitudes toward specific aid projects or whether they are aware of such projects since this was never a goal behind these surveys in the first place. These quasi-experimental studies are by definition *ad hoc*, making opportunistic use of the timing or location of aid projects to assess their effect on general attitudes toward the donor. Both randomized trials and natural experiments are further limited with respect to time. For the former, the issue is that field experiments take time to implement. For the latter, the issue is that researchers cannot control the timing and location of a causal event of interest, nor are they guaranteed that a relevant and representative cross-country survey will be in the field at the right place at the right time. Last but not least, field experiments can be expensive.
 
-In this study, I propose another approach for assessing the soft power implications of cuts to US foreign assistance that does not suffer from these limitations: a cross-national study of the salience of USAID in US foreign aid recipients supported by Google Trends data. To be sure, this approach has its own limitations, but given the timeliness and importance of this issue, the advantages are clear: a representative cross-country sample and free to access data that is available now. With such data it is possible to quickly and cheaply assess not just the salience of USAID's closure across the globe, but specifically if salience was concentrated in places that are uniquely inconvenient to US interests or directly hostile to the *status quo ante* goal of using aid to draw attention to US beneficence.
+In this study, I propose another approach for assessing the soft power implications of cuts to US foreign assistance that does not suffer from these limitations: a cross-national study of the salience of USAID in US foreign aid recipients supported by Google Trends data. To be sure, this approach has its own limitations, but given the timeliness and importance of this issue, the advantages are clear: a representative cross-country sample and free to access data that is available now. With such data it is possible to quickly and cheaply assess not just the salience of USAID's closure across the globe, but specifically if it was distributed in ways inconvenient to US interests or directly hostile to the *status quo ante* goal of using aid to draw attention to US beneficence.
+
+Drawing on a number of data sources, I find that the unprecedented attention paid to USAID in 2025 was most concentrated in countries that depend on US foreign aid, have low levels of economic development, are non-allies, and host more US troops. As whole, these trends portend trouble for America's image abroad. The countries that most depended on US assistance finally noticed USAID only to learn that it would be dismantled. Countries that allow US troops to be stantioned saw a tangible signal of American withdrawal. Non-allies for whom aid served as a tangible material substitute for formal security guarantees saw that signal diminish.
 
 # Motivation
 
@@ -61,12 +63,26 @@ In this study, I propose another approach for assessing the soft power implicati
 # Analysis
 
 ```{r}
-#| fig-cap: "Table 1: OLS estimates for regression models predicting Google Trends for the United States Agency for International Development. Robust standard errors (in parentheses)."
+#| fig-cap: "**Figure 2**: The uneven cross-country distribution of the Google Trends index the United States Agency for International Development in 2025."
+add_fig("usaid_histogram.png")
+```
+
+```{r}
+#| fig-cap: "**Table 1:** OLS estimates for regression models predicting Google Trends for the United States Agency for International Development. Standard errors (in parentheses) based on 10,000 bootstrap iterations."
+#| fig-cap-location: top
+
 add_fig("reg_table_usaid.png")
 ```
 
 ```{r}
-#| fig-cap: "Table 2: OLS estimates for regression models predicting Google Trends for the United States Agency for International Development. Sample either restricted to countries with more than 50% internet usage in 2024 (9-10) or controlling for percent internet users (11-12). Robust standard errors (in parentheses)."
+#| fig-cap: "**Figure 3:** Fewer internet users as a percentage of the population coincides with more interest in USAID in 2025."
+add_fig("usaid_by_internet.png")
+```
+
+```{r}
+#| fig-cap: "**Table 2:** OLS estimates for regression models predicting Google Trends for the United States Agency for International Development. Sample either restricted to countries with more than 50% internet usage in 2024 (9-10) or controlling for percent internet users (11-12). Standard errors (in parentheses) based on 10,000 bootstrap iterations."
+#| fig-cap-location: top
+
 add_fig("reg_table_usaid_2.png")
 ```
 
