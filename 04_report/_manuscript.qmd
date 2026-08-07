@@ -1,12 +1,12 @@
 ---
-title: "Title Here"
-author: "Author Name"
-date: `r Sys.Date()`
+title: "U.S. Aid Cuts and the Attention Economy"
+author: "Miles D. Williams^[Denison University, Granville, OH. Email: williamsmd@denison.edu. Replication materials are available on the corresponding author's GitHub: https://github.com/milesdwilliams15/usaid-cuts-and-google-trends]"
+date: "`r Sys.Date()`"
 date-format: long
-abstract: '**Abstract:** Abstractions to the max.'
+abstract: "**Abstract:** Google analytics data shows that global awareness of USAID reached higher levels than ever in 2025 following its announced closure. But were citizens of countries most affected by the cuts paying attention? One of USAID's longstanding goals was to build brand awareness among recipients, but evidence of effectiveness has been limited or uneven. It would be ironic if USAID's closure and the loss of US foreign aid were decisive in generating the brand awareness the agency had long sought. Using cross-country Google analytics data, this study shows that the unprecedented spike in global awareness of USAID was not uniform or concentrated in Western countries most attuned to US politics. It was concentrated in countries exposed to shortfalls in US aid, that host more US troops, and that are non-allies for whom other research suggests aid substituted for formal defense commitments."
 format: 
   docx:
-    reference-doc: _template.docx
+    reference-doc: ../_template.docx
     number-sections: false
     number-depth: 3
     fig-dpi: 500
@@ -16,19 +16,41 @@ execute:
   echo: false
   warning: false
   message: false
-bibliography: 04_report/ref.tex
+bibliography: ../04_report/_ref.bib
 ---
 
-**Keywords:** Key, word
+**Keywords:** Foreign Aid, Development, Foreign Policy, Soft Power
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+add_fig <- function(name) {
+  knitr::include_graphics(
+    here::here(
+      "03_output", name
+    )
+  )
+}
 ```
 
-**Key words**: International Order, International Cooperation, International Conflict, Ideology, Governance 
 
 ---
 
 **AI Disclosure:** *Claude Sonnet 5 was used to assist in the preparation of this manuscript. Tasks for which it was used include those that supported the writing process (proofreading, generating recommended copyedits, and drafting isolated passages) and annotating replication code. The bulk of the writing, literature search, and generated analysis code were performed by a human researcher. Any AI output was thoroughly reviewed, and in the case of generated prose and code annotations, it was often heavily edited before approval and incorporation by the PI.*
 
 ---
+
+
+# Analysis
+
+```{r}
+#| fig-cap: "Table 1: OLS estimates for regression models predicting Google Trends for the United States Agency for International Development. Robust standard errors (in parentheses)."
+add_fig("reg_table_usaid.png")
+```
+
+
+```{r}
+#| fig-cap: "Table 2: OLS estimates for regression models predicting Google Trends for the United States Agency for International Development. Sample either restricted to countries with more than 50% internet usage in 2024 (9-10) or controlling for percent internet users (11-12). Robust standard errors (in parentheses)."
+add_fig("reg_table_usaid_2.png")
+```
+
+# References

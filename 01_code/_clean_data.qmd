@@ -6,7 +6,7 @@ format: html
 
 ## Setup
 
-Open the 'tidyverse' and 'here' packages for syntax and file navigation. Open 'globalmacrodata' for macro econ covariates, 'peacesciencer' for alliances, and 'troopsdata' for US troop deployments
+Open the 'tidyverse' and 'here' packages for syntax and file navigation. Open 'globalmacrodata' for macro econ covariates, 'peacesciencer' for alliances, 'troopsdata' for US troop deployments, and 'WDI' for World Bank data on internet usage.
 
 ```{r}
 library(tidyverse)
@@ -14,11 +14,12 @@ library(here)
 library(globalmacrodata)
 library(peacesciencer)
 library(troopdata)
+library(wbstats)
 ```
 
 ## Data
 
-Read in datasets on google search hits downloaded from google trends, US foreign assistance data from foreignassitance.gov, macro econ data from the gmd() function, ATOP alliance data from peacesciencer, and troop data.
+Read in datasets on google search hits downloaded from google trends, US foreign assistance data from foreignassitance.gov, macro econ data from the gmd() function, ATOP alliance data from peacesciencer, troop data, and internet data usage.
 
 ```{r}
 ## data from google trends
@@ -50,6 +51,11 @@ al <- create_dyadyears() |>
 ## troop data
 tr <- get_troopdata() |>
   filter(year == 2025) 
+
+## internet data
+it <- read_csv(
+  here("02_data", "wb_internet_users_2024.csv")
+)
 ```
 
 ## Merge
@@ -156,6 +162,15 @@ tr |>
   select(-iso3c, -region, -year, -countryname) -> tr
 ```
 
+Prepare the internet user data.
+
+```{r}
+it |>
+  mutate(
+    ccode = countrycode::countrycode(iso3c, "iso3c", "cown")
+  ) |>
+  select(-iso3c) -> it
+```
 
 
 Merge the data.
@@ -202,6 +217,10 @@ dt |>
 ## merge in troop data
 dt |>
   left_join(tr) -> dt
+
+## mergin in internet data
+dt |>
+  left_join(it) -> dt
 ```
 
 
