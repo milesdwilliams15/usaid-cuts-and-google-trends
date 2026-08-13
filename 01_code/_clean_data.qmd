@@ -158,7 +158,11 @@ Prepare troop data.
 
 ```{r}
 ## don't need iso3c, region, year, and countryname columns
+## fix incorrect cow codes
 tr |>
+  mutate(
+    ccode = countrycode::countrycode(countryname, "country.name", "cown")
+  ) |>  
   select(-iso3c, -region, -year, -countryname) -> tr
 ```
 

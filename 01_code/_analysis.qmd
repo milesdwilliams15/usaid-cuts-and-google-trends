@@ -229,5 +229,123 @@ model_list |>
 saveit("reg_table_usaid_2.png", 6, 8)
 ```
 
+## Imputed Analysis
+
+The models above drop any country missing a value for a variable in that
+specification (most notably `pct_users`, `troops_ad`, `gdp_2024`, and
+`pop_2024`). Here I repeat the analysis after using `missRanger` to
+multiply impute missing values via chained random forests with predictive
+mean matching, so that no countries are dropped due to missingness. One exception: I impute missing values for `troops_ad` to zero since missing values are for small island nations that (as far as I'm aware) don't host US troops.
 
 
+```{r}
+dt <- dt |>
+  mutate(
+    troops_ad = replace_na(troops_ad, 0)
+  )
+```
+
+
+```{r}
+library(missRanger)
+```
+
+```{r}
+set.seed(1234)
+dt_imp <- dt |>
+  select(-country_name, -ccode, -region, -income_group) |>
+  missRanger(pmm.k = 5, num.trees = 100, verbose = 0) |>
+  bind_cols(dt |> select(country_name, ccode, region, income_group))
+```
+
+Refit the same set of model specifications on the imputed data.
+
+```{r}
+1:length(form_list) |>
+  map_dfr(
+    ~ {
+        if(.x < 9 | .x > 10) {
+        lm(form_list[[.x]], data = dt_imp) %>%
+          tidy_coeftest(
+            vcov. = sandwich::vcovBS(., R = 10000),
+            model = .x
+          )
+      } else {
+        lm(form_list[[.x]], 
+           data = filter(dt_imp, pct_users > 50)) %>%
+          tidy_coeftest(
+            vcov. = sandwich::vcovBS(., R = 10000),
+            model = .x
+          )
+      }
+    }
+  ) -> model_list_imp
+
+model_list_imp |>
+  mutate(
+    term = frcode(
+      term == "pct_users" ~ "Internet %",
+      term == "asinh(pop_2024)" ~ "Population",
+      term == "asinh(gdp_2024)" ~ "GDP",
+      term == "atop_defense" ~ "US Allies",
+      term == "asinh(troops_ad)" ~ "Troops",
+      term == "asinh(obligations_2024)" ~ "Obligations",
+      term == "asinh(disbursed_2024)" ~ "Disbursements",
+      term == "(Intercept)" ~ "Constant"
+    )
+  ) -> model_list_imp
+```
+
+```{r}
+#| fig-height: 6
+#| fig-width: 8
+
+model_list_imp |>
+  filter(model < 9) |>
+  arrange(desc(term)) |>
+  ggregtab(ratio = .75) 
+saveit("reg_table_usaid_imputed.png", 6, 8)
+```
+
+```{r}
+#| fig-height: 6
+#| fig-width: 8
+
+model_list_imp |>
+  filter(model > 8) |>
+  arrange(desc(term)) |>
+  ggregtab(ratio = .75) 
+saveit("reg_table_usaid_imputed_2.png", 6, 8)
+```
+
+
+## Make Final Regression Table
+
+```{r}
+#| fig-height: 6
+#| fig-width: 8
+
+bind_rows(
+  model_list |> filter(model %in% c(7:8, 11:12)) |>
+    mutate(
+      model = frcode(
+        model == 7 ~ "1\n",
+        model == 8 ~ "2\n",
+        model == 11 ~ "3\n",
+        model == 12 ~ "4\n"
+      )
+    ),
+  model_list_imp |> filter(model %in% c(7:8, 11:12)) |>
+     mutate(
+      model = frcode(
+        model == 7 ~ "5\n(Imputed)",
+        model == 8 ~ "6\n(Imputed)",
+        model == 11 ~ "7\n(Imputed)",
+        model == 12 ~ "8\n(Imputed)"
+      )
+    )
+) |> 
+  arrange(desc(term)) |>
+  ggregtab(ratio = .75) 
+saveit("reg_table_final.png", 6, 8)
+```
