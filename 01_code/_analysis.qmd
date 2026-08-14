@@ -136,6 +136,89 @@ ggplot(dt) +
 saveit("income_by_internet.png")
 ```
 
+```{r}
+#| fig-height: 4
+#| fig-width: 6
+usaid <- read_csv(
+  here("02_data", "us_foreign_aid_country_8-7-2026.csv")
+)
+
+usaid |>
+  filter(
+    !str_detect(`Country Name`, "Region"),
+    `Transaction Type Name` %in% c("Obligations", "Disbursements")
+  ) |>
+  mutate(year = as.numeric(`Fiscal Year`)) |>
+  group_by(year, `Transaction Type Name`) |>
+  summarize(
+    total_aid = sum(constant_amount, na.rm = TRUE)
+  ) |> drop_na() |>
+  ggplot() +
+  aes(year, total_aid, linetype = `Transaction Type Name`) +
+  geom_line() +
+  labs(
+    subtitle = "Total Aid (in billions) by Year and Transaction Type",
+    y = NULL,
+    x = NULL,
+    linetype = NULL
+  ) +
+  scale_x_continuous(
+    breaks = seq(1945, 2025, by = 5)
+  ) +
+  scale_y_continuous(
+    labels = ~ scales::dollar(.x / 1e09)
+  ) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+saveit("us_aid_over_time.png")
+```
+
+```{r}
+#| fig-height: 4
+#| fig-width: 6
+pew <- read_csv(
+  here("02_data", "pew_data.csv")
+)
+
+pew |>
+  mutate(
+    ccode = countrycode::countrycode(
+      Country, "country.name", "cown"
+    )
+  ) |>
+  left_join(dt) -> pew
+
+pew |>
+  mutate(
+    negative = `Mostly negative impact`,
+    positive = `Mostly positive impact`,
+    uncertain = `Not sure`,
+    zero = `No impact`
+  ) |>
+  pivot_longer(negative:zero) |>
+  ggplot() +
+  aes(x = usaid_hits, y = value) +
+  facet_wrap(~ name) +
+  geom_point(
+    color = "gray"
+  ) +
+  geom_smooth(
+    method = "lm",
+    se = F,
+    color = "black"
+  ) +
+  labs(
+    x = "Google Trends Index for USAID",
+    y = NULL,
+    subtitle = "% who say the U.S. ending most humanitarian aid programs will have (a) ____ impact on their country" |> str_wrap(80)
+  ) +
+  scale_y_continuous(
+    labels = ~ scales::percent(.x / 100)
+  )
+saveit("pew_by_usaid.png")
+```
+
 
 ## Analysis
 
@@ -349,3 +432,93 @@ bind_rows(
   ggregtab(ratio = .75) 
 saveit("reg_table_final.png", 6, 8)
 ```
+
+
+```{r}
+#| fig-height: 6
+#| fig-width: 8
+
+bind_rows(
+  model_list |> filter(model %in% 9:10) |>
+    mutate(
+      model = frcode(
+        model == 9 ~ "9\n",
+        model == 10 ~ "10\n"
+      )
+    ),
+  model_list_imp |> filter(model %in% 9:10) |>
+     mutate(
+      model = frcode(
+        model == 9 ~ "11\n(Imputed)",
+        model == 10 ~ "12\n(Imputed)"
+      )
+    )
+) |> 
+  arrange(desc(term)) |>
+  ggregtab(ratio = .75) 
+saveit("reg_table_over50internet.png", 6, 8)
+```
+
+
+## Multicollinearity for aid, GDP, and internet
+
+The discussion in the manuscript attributes the instability of the aid and
+GDP coefficients once internet penetration is added (Models 3, 4, 7, 8) to
+correlation among aid, GDP, and internet access. Here I check that
+explanation directly with a correlation table and variance inflation
+factors (VIFs), focusing on the specifications that include all three
+(`form_list[[11]]` and `form_list[[12]]`, the disbursements- and
+obligations-based versions of Models 3/4 in the final regression table).
+
+```{r}
+library(car)
+```
+
+```{r}
+dt |>
+  transmute(
+    Disbursements = asinh(disbursed_2024),
+    Obligations = asinh(obligations_2024),
+    GDP = asinh(gdp_2024),
+    `Internet %` = pct_users
+  ) |>
+  cor(use = "pairwise.complete.obs") |>
+  round(2) |>
+  knitr::kable(caption = "Correlation among (transformed) aid, GDP, and internet penetration")
+```
+
+```{r}
+lm(form_list[[11]], data = dt) |>
+  vif() |>
+  enframe(name = "term", value = "vif") |>
+  knitr::kable(
+    digits = 2,
+    caption = "VIFs, disbursements specification with internet control (Model 3)"
+  )
+```
+
+```{r}
+lm(form_list[[12]], data = dt) |>
+  vif() |>
+  enframe(name = "term", value = "vif") |>
+  knitr::kable(
+    digits = 2,
+    caption = "VIFs, obligations specification with internet control (Model 4)"
+  )
+```
+
+Disbursements and obligations are, unsurprisingly, nearly collinear with
+each other ($r = .95$), which is why they are entered in separate models
+rather than jointly. Internet penetration is moderately correlated with
+both aid measures ($r \approx -.47$ to $-.49$) and with GDP ($r = .36$),
+consistent with the idea that countries with lower internet access also
+tend to be poorer and more aid-dependent. None of the VIFs exceed
+conventional concern thresholds (all are below 5, with GDP the highest at
+$\approx 4.4$–$4.5$), so this is a case of moderate, not severe,
+multicollinearity: it is enough to inflate standard errors and make the aid
+and GDP coefficients sensitive to which correlated variables are included,
+without any single VIF indicating the model is unidentifiable. Repeating
+both checks on the imputed data (`dt_imp`) yields essentially the same
+correlations and VIFs, so this pattern is not an artifact of the imputation
+step.
+

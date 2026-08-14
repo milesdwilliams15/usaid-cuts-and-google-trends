@@ -1,6 +1,96 @@
 ---
-title: "Title Here"
+title: 'Appendix for: "US Aid Cuts, Soft Power, and Google"'
 format: 
   docx:
-    reference-doc: _template.docx
+    reference-doc: ../_template.docx
 ---
+
+Table A1 below summarizes the regression results for data samples that exclude countries with 50% or less internet penetration. Table A2 summarizes the results from correlation/VIF analysis of aid, GDP, and internet access.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+
+add_fig <- function(name) {
+  knitr::include_graphics(
+    here::here(
+      "03_output", name
+    )
+  )
+}
+```
+
+
+```{r}
+#| fig-cap: "**Table A1**: OLS estimates for regression models predicting Google Trends for the United States Agency for International Development. Standard errors (in parentheses) based on 10,000 bootstrap iterations. Sample restricted to countries with > 50 percent internet users."
+add_fig("reg_table_over50internet.png")
+```
+
+```{r}
+#| fig-height: 3
+#| fig-width: 6
+#| fig-cap: "**Table A2:** Correlation among (transformed) aid, GDP, and internet penetration, with variance inflation factors (VIFs) from the internet-controlled specifications. Disbursements and obligations VIFs are drawn from their own specification (the two are never entered together); GDP and internet VIFs are averaged across the two specifications."
+library(tidyverse)
+library(car)
+
+dt_a2 <- read_csv(here::here("02_data", "_analysis_data.csv"))
+
+cor_tab_a2 <- dt_a2 |>
+  transmute(
+    Disbursements = asinh(disbursed_2024),
+    Obligations = asinh(obligations_2024),
+    GDP = asinh(gdp_2024),
+    `Internet %` = pct_users
+  ) |>
+  cor(use = "pairwise.complete.obs")
+
+# VIFs from the Model 3/4-equivalent specifications (aid, GDP, population,
+# troops, alliance status, and internet penetration); disbursements and
+# obligations are never entered together, so each draws its VIF from its
+# own specification.
+vif_disb_a2 <- lm(
+  usaid_hits ~ asinh(disbursed_2024) + asinh(gdp_2024) + asinh(pop_2024) +
+    asinh(troops_ad) + atop_defense + pct_users,
+  data = dt_a2
+) |> vif()
+
+vif_obl_a2 <- lm(
+  usaid_hits ~ asinh(obligations_2024) + asinh(gdp_2024) + asinh(pop_2024) +
+    asinh(troops_ad) + atop_defense + pct_users,
+  data = dt_a2
+) |> vif()
+
+vif_col_a2 <- c(
+  vif_disb_a2[["asinh(disbursed_2024)"]],
+  vif_obl_a2[["asinh(obligations_2024)"]],
+  mean(c(vif_disb_a2[["asinh(gdp_2024)"]], vif_obl_a2[["asinh(gdp_2024)"]])),
+  mean(c(vif_disb_a2[["pct_users"]], vif_obl_a2[["pct_users"]]))
+)
+
+tbl_a2 <- cbind(round(cor_tab_a2, 2), VIF = round(vif_col_a2, 2)) |>
+  as.data.frame() |>
+  rownames_to_column("Variable") |>
+  as_tibble() |>
+  mutate(across(-Variable, ~ sprintf("%.2f", .)))
+
+tbl_a2_long <- tbl_a2 |>
+  mutate(row = row_number()) |>
+  pivot_longer(-row, names_to = "col", values_to = "text") |>
+  mutate(
+    col = ifelse(col == "Variable", " ", col)
+  ) |>
+  mutate(
+    col = factor(
+      col,
+      levels = c(" ", "Disbursements", "Obligations", "GDP", "Internet %", "VIF")
+    ),
+    hjust = ifelse(col == "Variable", 0, 0.5)
+  )
+
+ggplot(tbl_a2_long, aes(x = col, y = -row, label = text, hjust = hjust)) +
+  geom_text(size = 3) +
+  geom_hline(yintercept = -(1:(nrow(tbl_a2) + 1)) + 0.5,
+             color = "grey80") +
+  scale_x_discrete(position = "top") +
+  theme_void() +
+  theme(axis.text.x = element_text(face = "bold", size = 9, hjust = 0.5))
+```
