@@ -1,0 +1,155 @@
+---
+title: "US Aid Cuts, Soft Power, and Google"
+subtitle: "APSA 2026"
+author: "Miles D. Williams"
+institute: "Denison University"
+# format:
+#   beamer:
+#     theme: Madrid
+#     colortheme: seahorse
+#     fonttheme: structurebold
+#     slide-level: 2
+#     keep-tex: false
+#     embed-resources: true
+date: today
+format:
+  revealjs:
+    theme: ../00_misc/madrid.scss
+    slide-number: true
+    footer: "Miles D. Williams --- Denison University"
+    transition: none
+    height: 800
+    width: 1200
+    menu: false
+    embed-resources: true
+bibliography: ../04_report/_ref.bib
+---
+
+# Research Question and Motivation
+
+## A collapse in US aid without precedent
+
+![US aid obligations and commitments, 1946–2026 (billions, constant dollars)](../03_output/us_aid_over_time.png){.nostretch width="70%"}
+
+## USAID's closure sparked an unprecedented spike in global attention
+
+![The 2025 Google Trends index for USAID by month, 2004-2025](../03_output/usaid_trend.png){.nostretch width="70%"}
+
+## Are Google Trends spectacle or genuine?
+
+- Was this attention a product of media spectacle? $\implies$ Greatest salience in developed Western countries most often exposed to news about US events
+- Or did it reflect genuine concern about aid cuts? $\implies$ Greatest salience in countries most affected by US retrenchment
+- Google search behavior tracks issue salience [@mellon2013and] and has proven useful for nowcasting and forecasting [@oswald2026still; @hamed2026leveraging]
+- It could capture something more substantive than spectacle
+
+## There are pros to using Google Trends rather than more conventional approaches
+
+- Existing soft-power evidence is limited to single-country experiments or opportunistic natural experiments [@dietrich2015foreign; @dietrich2018foreign; @blair2022foreign]
+- Google Trends provides cross-national coverage, is free to access, and available on demand
+- If this data truly tracks issue salience, it can be used to say something meaningful about the soft power implications of US aid cuts in a timely and low-cost way
+
+# Theoretical Argument
+
+## Aid, development, deployments, and alliances shape attention
+
+```{r}
+#| fig-height: 3
+#| fig-width: 6
+library(tidyverse)
+
+tbl <- tibble::tribble(
+  ~Predictor, ~"Expected Sign",
+  "Aid received (obligations/disbursements)", "Positive",
+  "Development Need (lower GDP / higher population)", "Positive",
+  "US troop presence", "Positive",
+  "Alliance status (formal defense pact)", "Negative"
+)
+
+tbl_long <- tbl |>
+  mutate(row = row_number()) |>
+  pivot_longer(-row, names_to = "col", values_to = "text") |>
+  mutate(col = factor(col, levels = c("Predictor", "Expected Sign")))
+
+ggplot(tbl_long, aes(x = col, y = -row, label = str_wrap(text, 30))) +
+  geom_hline(yintercept = -(1:(nrow(tbl) + 1)) + 0.5, 
+             color = "grey80") +
+  geom_text(size = 3, hjust = 0.5, lineheight = 0.9) +
+  geom_tile(
+    data = . %>% filter(col == "Expected Sign"),
+    aes(fill = text),
+    color = "white",
+    show.legend = F,
+    alpha = .4
+  ) +
+  scale_fill_manual(values = c("red3", "forestgreen")) +
+  scale_x_discrete(position = "top") +
+  theme_void() +
+  theme(axis.text.x = element_text(face = "bold", size = 10, hjust = 0.5))
+```
+
+## Attention should be highest among those with the most to lose from retrenchment
+
+US aid's effect on donor image is mixed and context-dependent [@dreher2024aid] --- Who has the most to lose?
+
+- Aid recipients and developing countries --- for obvious reasons
+- Hosts of US troops --- troops are a visible reminder of US presence, and aid and troops are complements to US soft power [@flynn2019building; @allen2022us]
+- Non-allies --- post-Cold-War, aid substitutes for formal defensive commitments [@zhang2024does]
+
+
+# Data and Methods
+
+## Linking cross-national Google searches to aid, security, and development
+
+- Outcome: 2025 country-level Google Trends index for "USAID" (182 countries)
+- Predictors: aid obligations/disbursements (foreignassistance.gov), GDP and population [@muller2025global], ATOP alliance status [@leedsetal2002atop; @peacesciencer-package], US troop counts [@allen2022us]
+- Right-skewed variables transformed with inverse hyperbolic sine
+- Missing covariates imputed via chained random forests [@stekhoven2012missforest; @van2011mice; @wright2017ranger]
+
+## Modeling interest in USAID
+
+- OLS regressions of USAID search interest on aid, troops, alliance status, GDP, and population
+- Standard errors from 10,000 bootstrap iterations given the bounded, irregular outcome distribution
+- A second round of models adds percent internet users to rule out access as a confound
+
+# Findings
+
+## Search interest for USAID is highly skewed across countries
+
+![Cross-country distribution of the 2025 Google Trends index for USAID](../03_output/usaid_histogram.png){.nostretch width="70%"}
+
+## Aid, low GDP, troops and non-alliance predict greater attention
+
+![OLS estimates predicting Google Trends interest in USAID (bootstrapped SEs)](../03_output/apsa_coef_plot.png){.nostretch width="70%"}
+
+
+## Controlling for internet access attenuates relationships
+
+![OLS estimates predicting Google Trends interest in USAID (bootstrapped SEs)](../03_output/apsa_coef_plot_int.png){.nostretch width="70%"}
+
+## Access could be a confounder that proves the point
+
+![Searches for USAID by internet access per country](../03_output/usaid_by_internet.png){.nostretch width="70%"}
+
+## Some evidence that Google searches track with more polarized, net negative, attitudes toward US aid cuts
+
+![2026 Pew Global Attitudes Survey (16 middle income countries) by Google searches for USAID in 2025](../03_output/pew_by_usaid.png){.nostretch width="70%"}
+
+# Implications and Limitations
+
+## USAID's closure drew sustained attention from countries with the most to lose from retrenchment
+
+- Attention concentrated among low-income, aid-dependent, non-allied, troop-hosting countries
+- These are exactly the countries where the US has the most interest in cultivating goodwill [@flynn2019building; @allen2022us; @zhang2024does]
+- Interesting findings in the context of emerging evidence of harm from US aid cuts [@rohner2026aiding; @branoff2026global]
+
+## Caveat: search data is not perfect (also not useless)
+
+- Google Trends is normalized to within-country peak search volume, not population
+- Search location need not reflect nationality (e.g., aid-sector professionals)
+- Alliance data reflect 2018 values; troop and macroeconomic data are single cross-sections
+- Cannot fully adjudicate alarm, indifference, or satisfaction as motives without complementary survey data [@blair2022foreign; @baldwin2018bypass; @dietrich2019overseas]
+- But Pew data suggests that attention $\to$ polarized views and $\not \to$ net positive sentiment
+
+# Thank you
+
+# References

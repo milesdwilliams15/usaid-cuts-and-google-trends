@@ -522,3 +522,71 @@ both checks on the imputed data (`dt_imp`) yields essentially the same
 correlations and VIFs, so this pattern is not an artifact of the imputation
 step.
 
+## Make Coefficient Plots for APSA
+
+```{r}
+#| fig-height: 4
+#| fig-width: 6
+
+model_list_imp |> 
+  filter(model %in% 7:8) |>
+  filter(term != "Constant") |>
+  ggplot() +
+  aes(
+    x = estimate,
+    xmin = conf.low,
+    xmax = conf.high,
+    y = term,
+    color = ifelse(
+      model == 7,
+      "Obligations",
+      "Disbursements"
+    )
+  ) +
+  geom_pointrange(
+    position = position_dodge(-0.3)
+  ) +
+  geom_vline(xintercept = 0) +
+  labs(
+    subtitle = "Predicted change to Google Search index for USAID",
+    x = "OLS estimates with bootstrapped 95% CIs",
+    y = NULL,
+    color = "Model"
+  )
+saveit("apsa_coef_plot.png", 4, 6)
+```
+
+```{r}
+#| fig-height: 4
+#| fig-width: 6
+
+model_list_imp |> 
+  filter(model %in% c(7:8, 11:12)) |>
+  filter(term != "Constant") |>
+  ggplot() +
+  aes(
+    x = estimate,
+    xmin = conf.low,
+    xmax = conf.high,
+    y = term,
+    color = ifelse(
+      model %in% c(7, 11),
+      "Obligations",
+      "Disbursements"
+    ),
+    alpha = ifelse(model %in% 7:8, 0.3, 1)
+  ) +
+  geom_pointrange(
+    position = position_dodge(-0.3)
+  ) +
+  geom_vline(xintercept = 0) +
+  labs(
+    subtitle = "Predicted change to Google Search index for USAID",
+    x = "OLS estimates with bootstrapped 95% CIs",
+    y = NULL,
+    color = "Model"
+  ) +
+  scale_alpha(guide = "none", limits = c(0, 1))
+saveit("apsa_coef_plot_int.png", 4, 6)
+```
+

@@ -1,0 +1,148 @@
+/*-- scss:defaults --*/
+
+// ---- Madrid-ish palette ----
+$madrid-blue-dark:  #1B3862;   // footer / accents
+$madrid-blue:        #275D9C;  // headings / links
+$madrid-blue-light:  #E7ECF5;  // subtle backgrounds / selection
+$madrid-gray:         #4D4D4D; // body text
+
+$body-bg:     #ffffff;
+$body-color:  $madrid-gray;
+$link-color:  $madrid-blue;
+$link-color-hover: lighten($madrid-blue, 12%);
+$selection-bg: $madrid-blue-light;
+$selection-color: $madrid-blue-dark;
+
+// Beamer's default fonts are sans-serif (Nimbus Sans) — approximate with Helvetica stack
+$presentation-heading-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+$presentation-heading-color: $madrid-blue-dark;
+$presentation-heading-font-weight: bold;
+$presentation-heading-line-height: 1.2;
+$presentation-heading-letter-spacing: normal;
+$presentation-heading-text-transform: none;
+$presentation-heading-text-shadow: none;
+
+$presentation-font-size-root: 32px;
+$presentation-line-height: 1.4;
+$presentation-h1-font-size: 1.6em;
+$presentation-h2-font-size: 1.25em;
+$presentation-h3-font-size: 1.05em;
+$presentation-block-margin: 12px;
+
+$code-block-bg: #f4f4f6;
+$code-block-border-color: darken($code-block-bg, 8%);
+$code-block-font-size: 0.7em;
+
+
+/*-- scss:rules --*/
+
+// ---------- Title slide (approximates Madrid's plain centered title page) ----------
+#title-slide {
+  text-align: center;
+
+  .title {
+    color: $madrid-blue-dark;
+    font-weight: bold;
+    text-align: center;
+  }
+
+  .subtitle {
+    color: $madrid-blue;
+    font-weight: normal;
+    margin-top: 0.2em;
+  }
+
+  .author, .institute, .date {
+    color: $madrid-gray;
+    font-size: 0.6em;
+    margin-top: 0.3em;
+  }
+}
+
+// ---------- Frame title bar (mimics Madrid's blue frame-title strip) ----------
+.reveal .slides section > h1,
+.reveal .slides section > h2 {
+  color: $madrid-blue-dark;
+  border-bottom: 3px solid $madrid-blue;
+  padding-bottom: 0.2em;
+  margin-bottom: 0.6em;
+  text-align: left;
+}
+
+// Keep content from colliding with the footer bar
+.reveal .slides {
+  bottom: 2.2em;
+}
+
+// Section-divider slides (e.g. "# Section Title") centered like Madrid's section frames
+.reveal .slides section.section-title,
+.reveal .slides section > h1:only-child {
+  text-align: center;
+  border-bottom: none;
+}
+
+// ---------- Footer bar (approximates Madrid's dark "infolines" footer) ----------
+.reveal .footer {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: 2.2em;
+  line-height: 2.2em;
+  background: $madrid-blue-dark;
+  color: #ffffff;
+  font-size: 0.42em;
+  padding: 0 0em;
+  text-align: left;
+  opacity: 1;
+}
+
+.reveal .slide-number {
+  background: $madrid-blue-dark;
+  color: #ffffff;
+  border-radius: 0;
+  bottom: 0;
+  right: 0;
+  height: 2.2em;
+  line-height: 2.2em;
+  padding: 0 0em;
+  font-size: 0.42em;
+}
+
+// Keep content from colliding with the footer bar
+.reveal .slides {
+  bottom: 0em;
+}
+
+// ---------- Bullet hierarchy (Madrid uses triangle / circle / dash markers) ----------
+.reveal ul {
+  list-style: none;
+}
+.reveal ul li {
+  padding-left: 0.2em;
+}
+.reveal ul li::before {
+  content: "▶ ";
+  color: $madrid-blue;
+  font-size: 0.7em;
+  margin-right: 0.3em;
+}
+.reveal ul ul li::before {
+  content: "○ ";
+  color: $madrid-blue;
+}
+.reveal ul ul ul li::before {
+  content: "– ";
+  color: $madrid-gray;
+}
+
+// Ordered lists stay numbered but pick up the blue accent
+.reveal ol li::marker {
+  color: $madrid-blue;
+  font-weight: bold;
+}
+
+// Blockquotes / emphasis blocks with a light blue accent bar
+.reveal blockquote {
+  border-left: 4px solid $madrid-blue;
+  background: $madrid-blue-light;
+  padding: 0.4em 0.8em;
+}
