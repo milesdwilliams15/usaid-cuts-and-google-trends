@@ -42,6 +42,13 @@ bibliography: ../04_report/_ref.bib
 - Google search behavior tracks issue salience [@mellon2013and] and has proven useful for nowcasting and forecasting [@oswald2026still; @hamed2026leveraging]
 - It could capture something more substantive than spectacle
 
+## Why care? Because donors (the US included) have long sought to bolster their image through building brand awareness of their aid
+
+- Research shows that this can be effective [@dietrich2015foreign; @dietrich2018foreign]
+- But this strategy can sometimes backfire [@dreher2024aid]
+- Overall, the impact of branding is not often substantial
+- It would be ironic if USAID's closure bought US foreign aid the brand awareness it had always sought
+
 ## There are pros to using Google Trends rather than more conventional approaches
 
 - Existing soft-power evidence is limited to single-country experiments or opportunistic natural experiments [@dietrich2015foreign; @dietrich2018foreign; @blair2022foreign]
@@ -60,7 +67,7 @@ library(tidyverse)
 tbl <- tibble::tribble(
   ~Predictor, ~"Expected Sign",
   "Aid received (obligations/disbursements)", "Positive",
-  "Development Need (lower GDP / higher population)", "Positive",
+  "Development", "Negative",
   "US troop presence", "Positive",
   "Alliance status (formal defense pact)", "Negative"
 )
@@ -111,9 +118,18 @@ US aid's effect on donor image is mixed and context-dependent [@dreher2024aid] -
 - Standard errors from 10,000 bootstrap iterations given the bounded, irregular outcome distribution
 - A second round of models adds percent internet users to rule out access as a confound
 
+$$\text{Searches}_i = \beta_0 + \beta_1 \text{Aid}_i + \beta_2 \text{GDP}_i + \beta_3 \text{Pop}_i + \beta_4 \text{Troops}_i + \beta_5 \text{Allies}_i + \epsilon_i$$
+
+## Why not a time-series panel, or a comparison in trends with previous years?
+
+- Prior to 2025, total search volume for USAID is comparatively low
+- For most countries it is practically non-existent
+- That means prior years don't provide sufficient variation
+- For most countries, a measure of the change in searches is practically = the volume of searches in 2025
+
 # Findings
 
-## Search interest for USAID is highly skewed across countries
+## Search interest for USAID is highly varied and skewed across countries
 
 ![Cross-country distribution of the 2025 Google Trends index for USAID](../03_output/usaid_histogram.png){.nostretch width="70%"}
 
@@ -129,6 +145,8 @@ US aid's effect on donor image is mixed and context-dependent [@dreher2024aid] -
 ## Access could be a confounder that proves the point
 
 ![Searches for USAID by internet access per country](../03_output/usaid_by_internet.png){.nostretch width="70%"}
+
+# Does Relative Search Volume $\implies$ Negative Views?
 
 ## Some evidence that Google searches track with more polarized, net negative, attitudes toward US aid cuts
 
@@ -148,7 +166,7 @@ US aid's effect on donor image is mixed and context-dependent [@dreher2024aid] -
 - Search location need not reflect nationality (e.g., aid-sector professionals)
 - Alliance data reflect 2018 values; troop and macroeconomic data are single cross-sections
 - Cannot fully adjudicate alarm, indifference, or satisfaction as motives without complementary survey data [@blair2022foreign; @baldwin2018bypass; @dietrich2019overseas]
-- But Pew data suggests that attention $\to$ polarized views and $\not \to$ net positive sentiment
+- But Pew data suggests that attention $\implies$ polarized views and net negative sentiment
 
 # Thank you
 
