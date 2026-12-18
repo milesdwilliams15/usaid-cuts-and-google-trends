@@ -1,0 +1,38 @@
+---
+format:
+  typst:
+    papersize: us-letter
+    margin:
+      x: 1.1in
+      y: 1in
+    fontsize: 11pt
+    columns: 1
+execute:
+  echo: false
+---
+
+Miles D. Williams \
+Denison University \
+Granville, OH \
+williamsmd@denison.edu
+
+**Re: Submission of "US Aid Cuts, Soft Power, and Google"**
+
+Dear Editors,
+
+I am pleased to submit the manuscript, "US Aid Cuts, Soft Power, and Google," for consideration as an original research article in *Research & Politics*. This manuscript is original, has not been published elsewhere, and is not under consideration at any other journal. 
+
+In 2025 the United States dismantled USAID and made the deepest cuts to foreign assistance in the postwar record. Google Trends shows that global attention to USAID reached its highest level in the more than 20 years the data cover. The paper asks who was paying attention. Was the spike a product of media spectacle, concentrated in wealthy Western countries most exposed to news about US politics? Or did it reflect genuine concern in the countries most affected by retrenchment, which would carry real consequences for US soft power?
+
+Answering this question matters because the US has long sought to build brand awareness among aid recipients, but the evidence that this improves its image is limited and mixed, and it rests mostly on single-country experiments or opportunistic natural experiments. The 2025 cuts offer a rare, large, and abrupt shock to test whether recipient publics notice aid at all, but conventional surveys are slow and rarely ask about specific donors or agencies. The paper shows how freely available, real-time search data can fill that gap quickly and cheaply, covering 182 countries. I believe this combination of a timely, policy-relevant question and a transparent, replicable approach to new data sources fits the journal's focus on short, rigorous work that uses novel data and methods to address current political questions. The findings should interest scholars of foreign aid, soft power, and US foreign policy, as well as researchers who use digital data to measure public attention.
+
+I built an original country-level dataset by merging 2025 Google Trends indices for "USAID" with US aid obligations and disbursements (foreignassistance.gov), GDP and population (Global Macro Database), ATOP alliance data, US troop deployments, and World Bank internet usage. I found that the spike in attention to USAID in 2025 was not uniform. Search interest was higher in countries that host more US troops and lower in formal US allies. These two results hold in every specification. Aid received and lower GDP also predict greater interest. 
+
+The attention USAID's closure generated was concentrated where the United States has the most interest in cultivating goodwill: low-income, aid-dependent, non-allied, and troop-hosting countries. Prior branding efforts had mixed success in raising the agency's profile, yet it took the agency's dismantling to draw substantial attention from the populations it served. I am careful to note the limits of the design. Search interest measures attention, not attitudes. The index is normalized within countries and is noisy where search volume is low. There is no pre-2025 baseline, because baseline interest in USAID was close to zero in most countries. Nonetheless, the results suggest that US aid is more visible to recipient populations than previously thought, and that the agency's closure acted as a catalyst for public attention. 
+
+I have no conflicts of interest to declare. Replication materials are available at https://github.com/milesdwilliams15/usaid-cuts-and-google-trends. An anonymized manuscript and a separate title page are enclosed, along with replication data and code, an appendix, and a memo explaining the data and analysis. Thank you for considering this manuscript.
+
+Sincerely,
+
+Miles D. Williams \
+Denison University

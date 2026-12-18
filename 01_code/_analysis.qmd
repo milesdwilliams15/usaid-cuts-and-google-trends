@@ -1,7 +1,6 @@
 ---
 title: "Data Analysis"
-author: "Miles Williams"
-format: html
+format: typst
 ---
 
 ## Setup

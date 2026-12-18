@@ -1,0 +1,28 @@
+---
+title: "US Aid Cuts, Soft Power, and Google"
+author: "Miles D. Williams^[Denison University, Granville, OH. Email: williamsmd@denison.edu. Replication materials are available on the corresponding author's GitHub: https://github.com/milesdwilliams15/usaid-cuts-and-google-trends]"
+date: "`r Sys.Date()`"
+date-format: long
+abstract: "**Abstract:** Google analytics data shows that global awareness of USAID reached higher levels than ever in 2025 following its announced closure. But were citizens of countries most affected by the cuts paying attention? One of USAID's longstanding goals was to build brand awareness among recipients, but evidence of effectiveness has been limited or uneven. It would be ironic if USAID's closure and the loss of US foreign aid were decisive in generating the awareness the agency had long sought. Using cross-country Google Trends data, this study shows that the unprecedented spike in global awareness of USAID was not uniform or concentrated in Western countries most attuned to US politics. It was concentrated in low income countries most dependent on US aid, those that host US troops, and non-allies for whom aid substituted for formal defense commitments. Cross-referenced searches for USAID with a recent survey of a limited sample of middle-income countries shows that this increased interest in USAID corresponded with polarizing attitudes about the impact of US aid cuts that work at crosspurposes with America's soft power and global image."
+format: 
+  docx:
+    reference-doc: ../_template.docx
+    number-sections: false
+    number-depth: 3
+    fig-dpi: 500
+    fig-align: center
+    abstract-title: ''
+execute: 
+  echo: false
+  warning: false
+  message: false
+bibliography: ../04_report/_ref.bib
+---
+
+**Keywords:** Foreign Aid, Development, Foreign Policy, Soft Power
+
+------------------------------------------------------------------------
+
+**AI Disclosure:** *Posit Assistant using Claude Sonnet 5 and Sonnet 5.5 was used to assist in the preparation of this manuscript. Tasks for which it was used include those that supported the writing process (proofreading, generating recommended copyedits, and drafting isolated passages) and writing some analysis code. The bulk of the writing, literature search, and generated analysis code were performed by a human researcher. Any AI output was thoroughly reviewed, and in the case of generated prose and code, it was heavily edited before approval and incorporation.*
+
+------------------------------------------------------------------------

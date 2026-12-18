@@ -1,0 +1,148 @@
+---
+title: "Memo: The Analysis Dataset and `_analysis.qmd`"
+subtitle: "US Aid Cuts and Google Trends"
+#author: "Miles D. Williams"
+date: today
+format:
+  typst:
+    papersize: us-letter
+    margin:
+      x: 1in
+      y: 1in
+    fontsize: 11pt
+    toc: true
+    number-sections: true
+    columns: 1
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+# Purpose
+
+This memo documents the main analysis dataset (`_analysis_data.csv`) and the script that analyzes it (`_analysis.qmd`). It is meant to let a collaborator, reviewer, or future version of me understand what each variable is, how the dataset was built, what the script does and in what order, and which parts of the script feed which figures and tables in the manuscript and appendix. It describes the project as it currently stands and does not re-run any code.
+
+The project asks whether recipients of US foreign aid noticed the 2025 USAID cuts, as reflected in Google search interest for "USAID."
+
+# The Analysis Dataset
+
+## Structure
+
+`_analysis_data.csv` has **182 rows (one per country) and 22 columns**. The key is `ccode`, the Correlates of War (COW) numeric country code. All merges in the cleaning pipeline run through `ccode` (created with `countrycode::countrycode()`), never through country name strings, and the file contains no duplicate `ccode` values.
+
+## Variables
+
+| Variable | Description | Source |
+|---|---|---|
+| `country_name`, `ccode` | Country name and COW code (merge key) | foreignassistance.gov, `countrycode` |
+| `region`, `income_group` | Region (six categories) and World Bank-style income group (HIC, UMIC, LMIC, LIC) | foreignassistance.gov |
+| `obligations_2024`, `obligations_2025` | Total US foreign assistance obligations (constant dollars), summed over `transaction_type_id == 2` | foreignassistance.gov |
+| `disbursed_2024`, `disbursed_2025` | Total US foreign assistance disbursements (constant dollars), summed over `transaction_type_id == 3` | foreignassistance.gov |
+| `usaid_hits` | Google Trends index (0--100) for the topic "USAID" in 2025, by country. **The main outcome.** | Google Trends |
+| `doge_hits` | Google Trends index for "DOGE," rescaled relative to `usaid_hits` using the USAID-vs-DOGE percentage file | Google Trends |
+| `pop_2024`, `pop_2025` | Population (appears to be in millions) | Global Macro Database (`globalmacrodata::gmd()`) |
+| `gdp_2024`, `gdp_2025` | Real GDP in USD (median of the year's values) | Global Macro Database |
+| `atop_alliance`, `atop_defense`, `atop_offense`, `atop_neutral`, `atop_nonagg`, `atop_consul` | Binary ATOP alliance indicators for US dyads. 2018 values stand in for 2025. `atop_defense` (formal US defense pact) is the one used in the models. | ATOP via `peacesciencer` |
+| `troops_ad` | US active-duty troops deployed in 2025 | `troopdata` |
+| `pct_users` | Internet users as a percentage of the population, 2024 | World Bank |
+
+## Cleaning rules that matter for interpretation
+
+- Google Trends reports `"<1"` for near-zero values. The cleaning script coerces these to 0, and also treats missing hits as 0. Percentage columns arrive as strings with a `%` suffix, which are stripped.
+- The Trends index is normalized by Google to each country's own peak search volume, and the country with the highest relative volume is set to 100. It is a relative, within-country measure, not a count of searches or a per-capita rate.
+- Only 2025 Trends data are used for the cross-section. This is deliberate: for most countries USAID searches before 2025 were close to zero, so the 2025 level is functionally the change in interest. The time series (`gtrends_usaid_2004-2025.csv`) is used only for the trend-line figure.
+- The aid data are summed to country-year totals separately for obligations and disbursements. Disbursements and obligations are nearly collinear ($r \approx .95$) and are therefore always entered in separate models.
+
+## Missingness
+
+Missing values in the final dataset are limited. Only `usaid_hits` (1 country) and the following covariates are affected.
+
+| Variable | Missing (of 182) |
+|---|---|
+| `usaid_hits`, `doge_hits`, `pop_2024`, `pop_2025` | 1 each |
+| `gdp_2024` | 2 |
+| `gdp_2025` | 9 |
+| `troops_ad` | 11 |
+| `pct_users` | 14 |
+
+All other variables are complete. Because `usaid_hits` is itself the outcome, the one country with a missing value drops out of the complete-case models. Note that in the imputed analysis (below) the missing outcome is also imputed. This is worth being aware of when comparing the two sets of models.
+
+## Summary of the outcome
+
+`usaid_hits` is strongly right-skewed. The median country scores 8, the mean is about 14.6, and the maximum is 100. The 182 countries span all income groups (50 HIC, 56 UMIC, 46 LMIC, 30 LIC) and six regions, with Sub-Saharan Africa (48) and Europe and Eurasia (40) the largest.
+
+# The Script `_analysis.qmd`
+
+The script renders to PDF and is organized in the following sections, in this order.
+
+## Setup and data
+
+Loads `tidyverse`, `here`, `coolorrr` (palette and theme), `estimatr`, `ggregtab` (regression-table-as-figure), `socsci`, and `sjPlot`. `sjPlot` is loaded but not obviously used. It defines a helper, `saveit(name, ht, wd)`, that wraps `ggsave()` to write a 500-dpi PNG into `03_output/`. It then reads `_analysis_data.csv` into `dt`.
+
+## Explore
+
+A handful of quick histograms and one scatterplot (`usaid_hits` against `pct_users`) used to choose transformations. They justify applying the inverse hyperbolic sine (`asinh()`) to skewed variables.
+
+## Figures
+
+Each chunk builds one figure and saves it.
+
+| Output file | What it shows | Where it is used |
+|---|---|---|
+| `usaid_trend.png` | Monthly global Google Trends index for USAID, 2004--2025, with the spike annotated | Manuscript Figure 1; slides |
+| `usaid_histogram.png` | Distribution of the 2025 country-level `usaid_hits` | Slides (currently commented out of the manuscript) |
+| `usaid_by_internet.png` | `usaid_hits` against `pct_users` with a linear fit | Manuscript Figure 4; slides |
+| `income_by_internet.png` | Log GDP per capita against `pct_users` | Not currently used |
+| `us_aid_over_time.png` | Total US aid obligations and disbursements by year, 1946--2026 (billions, constant dollars) | Manuscript Figure 2; slides |
+| `pew_by_usaid.png` | Pew survey response shares (negative, positive, uncertain, no impact) against `usaid_hits`, 16 countries | Manuscript Figure 3; slides |
+
+The Pew chunk reads `pew_data.csv`, adds COW codes with `countrycode`, and joins to `dt` by `ccode`. The aid-over-time chunk reads the raw foreign assistance file (`us_foreign_aid_country_8-7-2026.csv`), drops regional aggregates, and sums `constant_amount` by fiscal year and transaction type.
+
+## Models
+
+### Specifications
+
+Twelve formulas are stored in `form_list`. The outcome is always `usaid_hits` (untransformed). Money, troop, GDP, and population predictors are `asinh()`-transformed. `atop_defense` and `pct_users` enter in levels.
+
+| Models | Specification | Sample |
+|---|---|---|
+| 1--2 | Disbursements (1) or obligations (2) alone | All countries |
+| 3--4 | `asinh(troops_ad)` + `atop_defense` | All countries (the two formulas are identical in the script) |
+| 5--6 | Aid (disbursements or obligations) + troops + alliance | All countries |
+| 7--8 | Aid + GDP + population + troops + alliance | All countries |
+| 9--10 | Same as 7--8 | Restricted to `pct_users > 50` |
+| 11--12 | Same as 7--8, plus `pct_users` | All countries |
+
+Odd-numbered models use disbursements and even-numbered models use obligations, except for 3--4, which contain no aid variable.
+
+All models are fit with `lm()`. Standard errors are bootstrapped with `sandwich::vcovBS(R = 10000)` and the results are tidied with `socsci::tidy_coeftest()` into a single data frame, `model_list`. The `if (.x < 9 | .x > 10)` branch inside the `map_dfr()` call is what restricts only Models 9 and 10 to countries above 50% internet penetration. Terms are relabeled (for example, `asinh(troops_ad)` becomes "Troops," and `atop_defense` becomes "US Allies") for the plots.
+
+The bootstrap uses 10,000 resamples per model, so rerunning the script is slow, and the bootstrap standard errors will change slightly between runs because no seed is set before the complete-case models.
+
+### Imputed analysis
+
+After the complete-case models, the script:
+
+1. sets `troops_ad` to 0 where missing. This is a substantive assumption: the missing countries are small island nations that, as far as I know, do not host US troops. Note that this assignment overwrites `dt`, so the correlation and VIF checks later in the script use the zero-filled version.
+2. imputes remaining missing values with `missRanger` (chained random forests with predictive mean matching, `pmm.k = 5`, `num.trees = 100`, `set.seed(1234)`), dropping the identifier columns first and re-attaching them afterward. The result is `dt_imp`.
+3. refits the same twelve specifications on `dt_imp`, producing `model_list_imp`.
+
+The imputation recovers the roughly 20 countries otherwise lost to listwise deletion.
+
+## Final tables and figures
+
+| Output file | Content | Where it is used |
+|---|---|---|
+| `reg_table_usaid.png`, `reg_table_usaid_2.png` | Complete-case Models 1--8 and 9--12 | Exploratory |
+| `reg_table_usaid_imputed.png`, `reg_table_usaid_imputed_2.png` | Imputed Models 1--8 and 9--12 | Exploratory |
+| `reg_table_final.png` | Models 7, 8, 11, 12 complete-case (relabeled 1--4) next to the same specifications imputed (relabeled 5--8) | Manuscript Table 2 |
+| `reg_table_over50internet.png` | Models 9, 10 complete-case and imputed (relabeled 9--12) | Appendix Table A1 |
+| `apsa_coef_plot.png` | Coefficient plot (imputed Models 7, 8) | Slides |
+| `apsa_coef_plot_int.png` | Coefficient plot adding the internet-control models (imputed Models 7, 8, 11, 12) | Slides |
+
+The relabeling matters when cross-referencing. **Script model numbers do not match manuscript table columns**: the manuscript's Models 1--4 are the script's Models 7, 8, 11, 12, and its Models 5--8 are the imputed versions of those four.
+
+## Multicollinearity checks
+
+A correlation matrix (`asinh` aid, `asinh` GDP, `pct_users`) and variance inflation factors for the two specifications with an internet control (`form_list[[11]]` and `form_list[[12]]`) support Appendix Table A2. The text in the script records the conclusion: disbursements and obligations are nearly collinear ($r = .95$), internet use is moderately correlated with aid ($r \approx -.47$ to $-.49$) and GDP ($r = .36$), and no VIF exceeds 5 (GDP is highest, at about 4.4--4.5). The script notes that the same pattern holds on `dt_imp`, though that check is described but not coded in the script.

@@ -10,9 +10,18 @@ USAID cuts (as reflected in Google search interest)?
   - `_analysis.qmd` — exploration, figures, and regression models
 - `02_data/` — raw and processed data (see below)
 - `03_output/` — saved figures (PNG, via the `saveit()` helper in `_analysis.qmd`)
-- `04_report/` — manuscript (`_manuscript.qmd`), bibliography (`_ref.bib`), uses
-  `_template.docx` (in project root) as the Quarto docx reference doc
-- `00_misc/` — miscellaneous/scratch
+- `04_report/` — manuscript (`_manuscript.qmd`, docx), appendix
+  (`_appendix.qmd`, docx; Table A1 = models restricted to >50% internet
+  penetration, Table A2 = correlation/VIF checks), APSA 2026 slides
+  (`_slides_apsa_2026.qmd`, revealjs, theme `../00_misc/madrid.scss`, deployed
+  via rsconnect to Posit Connect Cloud), bibliography (`_ref.bib`). Docx
+  outputs use `_template.docx` (project root) as the reference doc.
+  `_williams_apsa_2026.*` are APSA paper outputs.
+- `05_reviews/` — `01_pa_review.qmd`, a simulated peer review of the manuscript
+  (concerns: no pre/post baseline outcome, noisy low-volume Trends indices,
+  coarse 2018 ATOP alliance measure, OLS on a bounded index, etc.)
+- `00_misc/` — scratch: `_apsa_abstract_2026.qmd`, `_sandbox.qmd`,
+  `madrid.scss`. The `_readme.txt` files in each folder are currently empty.
 
 ## Data files (`02_data/`)
 
@@ -29,6 +38,7 @@ USAID cuts (as reflected in Google search interest)?
 | `us_foreign_aid_country_8-7-2026.csv` | US foreign assistance obligations/disbursements by country (from foreignassistance.gov), current version used in cleaning |
 | `us_foreign_aid_country.csv` | Earlier/alternate version of the foreign aid data |
 | `wb_internet_users_2024.csv` | World Bank internet usage % by country, 2024 |
+| `pew_data.csv` | Pew survey of ~16 mostly middle-income countries: % saying US aid cuts have a mostly negative / no / mostly positive impact, or not sure. Merged on `ccode` in `_analysis.qmd` for `pew_by_usaid.png` |
 | `_metadata.qmd` | Placeholder metadata/codebook doc (executive summary + variable definitions not yet filled in) |
 
 Google Trends hit columns use `"<1"` for near-zero values and need cleaning
@@ -63,6 +73,14 @@ Google Trends hit columns use `"<1"` for near-zero values and need cleaning
 - Models fit with `lm()` and bootstrap-robust SEs
   (`sandwich::vcovBS(R = 10000)`), tidied with `socsci::tidy_coeftest()`.
   Some models are restricted to `pct_users > 50`.
+- Imputed analysis: `troops_ad` NA is set to 0 (small island nations), then
+  remaining missingness is imputed with `missRanger` (pmm.k = 5, 100 trees,
+  seed 1234) into `dt_imp`; the same specs are refit (`model_list_imp`) and
+  compared with the complete-case models (`model_list`).
+- Final outputs: `reg_table_final.png` (models 7, 8, 11, 12, complete-case vs.
+  imputed), `reg_table_over50internet.png`, VIF/correlation checks, and APSA
+  coefficient plots (`apsa_coef_plot.png`, `apsa_coef_plot_int.png`).
+- Also reads `pew_data.csv` for a Pew-vs-USAID-search figure.
 - Uses `coolorrr` for theming/palette, `ggregtab` for regression table plots,
   `ggrepel` for the time-series annotation, `sjPlot` is loaded but not
   obviously used yet.
@@ -73,5 +91,6 @@ Google Trends hit columns use `"<1"` for near-zero values and need cleaning
 
 - Country merges always go through COW codes (`ccode`) via `countrycode`, not
   raw country name strings.
-- Quarto docs render to `format: html` (analysis/cleaning) or
-  `format: docx` with `reference-doc: _template.docx` (metadata/report).
+- Quarto docs render to `format: html` (analysis/cleaning), `format: docx`
+  with `reference-doc: _template.docx` (metadata/manuscript/appendix), or
+  `revealjs` (APSA slides).

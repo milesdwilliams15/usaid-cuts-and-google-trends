@@ -21,10 +21,6 @@ bibliography: ../04_report/_ref.bib
 
 **Keywords:** Foreign Aid, Development, Foreign Policy, Soft Power
 
-::: {custom-style="First Paragraph"}
-**Word Count:** [update after rendering]
-:::
-
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
 
@@ -39,37 +35,54 @@ add_fig <- function(name) {
 
 ------------------------------------------------------------------------
 
-**AI Disclosure:** *Posit Assistant using Claude Sonnet 5 "under the hood" was used to assist in the preparation of this manuscript. Tasks for which it was used include those that supported the writing process (proofreading, generating recommended copyedits, and drafting isolated passages) and writing some analysis code. The bulk of the writing, literature search, and generated analysis code were performed by a human researcher. Any AI output was thoroughly reviewed, and in the case of generated prose and code, it was heavily edited before approval and incorporation.*
+**AI Disclosure:** *Posit Assistant using Claude Sonnet 5 and Sonnet 5.5 was used to assist in the preparation of this manuscript. Tasks for which it was used include those that supported the writing process (proofreading, generating recommended copyedits, and drafting isolated passages) and writing some analysis code. The bulk of the writing, literature search, and generated analysis code were performed by a human researcher. Any AI output was thoroughly reviewed, and in the case of generated prose and code, it was heavily edited before approval and incorporation.*
 
 ------------------------------------------------------------------------
 
 # Introduction
 
-In 2025 when the United States made sweeping cuts to its foreign aid and dismantled its premier aid agency, the United States Agency for International Development (USAID), it ignited a media storm. More attention was paid to USAID at that moment than ever before, as the data in Figure 1 make plain. It shows the 0-100 Google Trends index for global searches for the agency by month from 2004 to the end of 2025. The announcement of USAID's closure coincided with the largest spike in its salience in the more than 20 years Google has tracked internet trends. Was this spike in attention uniform across the globe, or concentrated in places that might cause damage to the United States' image and soft power?
+In 2025 the United States made sweeping cuts to its foreign aid and dismantled its premier aid agency, the United States Agency for International Development (USAID). This ignited a media storm. More attention was paid to USAID at that moment than ever before, as the data in Figure 1 make plain. The figure shows the 0-100 Google Trends index for global searches for the agency by month from 2004 to the end of 2025. The announcement of USAID's closure coincided with the largest spike in its salience in the more than 20 years Google has tracked internet trends. Was this spike in attention a product of media spectacle, uniform across the globe, or did it reflect genuine concern, concentrated in places that might cause damage to the United States' image and soft power?
 
 ```{r}
 #| fig-cap: "**Figure 1:** The monthly Google Trend index for the United States Agency for International Development from 2004 to the end of 2025 shows an unprecedented spike in global salience at the time of its announced closure."
 add_fig("usaid_trend.png")
 ```
 
+*Alt text: Line chart of the monthly Google Trends index for "USAID" worldwide from 2004 to the end of 2025, on a 0 to 100 scale. The index stays low throughout, between roughly 0 and 9, and drifts down over time. In early 2025 it jumps abruptly to its maximum of 100 at the point labeled "End of USAID announced," then falls back to single digits within a few months.*
+
 Foreign aid donors have long sought to make themselves visible to their recipient countries [@dietrich2018foreign]. They do so by branding their supplies with logos, among other forms of outreach, with the presumed goal of improving the donor's image and generating soft power. Research validating this approach, however, remains sparse, and what evidence exists is either isolated to informational experiments in individual countries [@dietrich2015foreign; @dietrich2018foreign] or natural experiments that occur during the collection of cross-national surveys [@blair2022foreign]. For the US in particular, the data is mixed. A recent review of the literature notes that aid can fuel anti-Americanism in some contexts, while it improves perceptions of the US in others [@dreher2024aid].
 
-The chief hurdle in testing the soft power implications of foreign aid is identifying a clear, quantifiable, and generalizable signal of awareness. Randomized field experiments artificially expose subjects to information about aid projects they may not have come across otherwise, and these studies are often limited to a single country, not to mention time-consuming to implement and expensive to run. Natural experiments are far cheaper, often quicker to execute, and typically cross-national. But the cross-national surveys used in these studies rarely ask respondents directly about their attitudes toward specific aid projects or whether they are aware of such projects, the implementing agency, or donor country since this was never a goal behind these surveys in the first place. These quasi-experimental studies are by definition *ad hoc*, making opportunistic use of the timing or location of aid projects to assess their effect on general attitudes toward the donor. Researchers cannot control the timing and location of a causal event of interest, nor are they guaranteed that a relevant and representative cross-country survey will be in the field at the right place at the right time.
+The chief hurdle in testing the soft power implications of foreign aid is identifying a clear, quantifiable, and generalizable signal of awareness. Randomized field experiments artificially expose subjects to information about aid projects they may not have come across otherwise, and these studies are often limited to a single country, not to mention time-consuming to implement and expensive to run. Natural experiments are far cheaper, often quicker to execute, and typically cross-national. But the cross-national surveys used in these studies rarely ask respondents directly about their attitudes toward specific aid projects or whether they are aware of such projects, the implementing agency, or donor country since this was never a goal behind these surveys in the first place. These quasi-experimental studies are *ad hoc*, making opportunistic use of the timing or location of aid projects to assess their effect on general attitudes toward the donor. Researchers cannot control the timing and location of a causal event of interest, nor are they guaranteed that a relevant and representative cross-country survey will be in the field at the right place at the right time.
 
-In this study, I propose another approach for assessing the soft power implications of cuts to US foreign assistance that does not suffer from these limitations: a cross-national study of the salience of USAID among US foreign aid recipients supported by Google Trends data. This approach has its own limitations, but given the timeliness and importance of this issue, the advantages are clear: a representative cross-country sample, free to access, and available now. With such data it is possible to quickly and cheaply assess the salience of USAID's closure across the globe, and whether it was distributed in ways inconvenient to US interests or directly hostile to the *status quo ante* goal of using aid to draw attention to US beneficence.
+In this study, I propose another approach for assessing the soft power implications of cuts to US foreign assistance that does not suffer from these limitations: a cross-national study of the salience of USAID among US foreign aid recipients supported by Google Trends data. This approach has its own limitations, but given the timeliness and importance of this issue, the advantages are clear: a representative cross-country sample, free to access, and available now. With such data it is possible to quickly and cheaply assess the salience of USAID's closure across the globe, and whether it was distributed in ways inconvenient to US interests or directly hostile to the *status quo ante* goal of using aid to draw attention to US beneficence. 
 
-Drawing on a number of data sources, I find that the unprecedented attention paid to USAID in 2025 was most concentrated in countries that depend on US foreign aid, have low levels of economic development, are non-allies, and host more US troops. Follow up analysis drawing on data from a recent Pew survey of 16 middle-income countries shows that searches for USAID correspond with more concrete and polarized beliefs about the impact of aid cuts. As a whole, these trends portend trouble for America's image abroad. The countries that most depended on US assistance finally noticed USAID only to learn that it would be dismantled. Countries that allow US troops to be stationed saw a tangible signal of American withdrawal. Non-allies for whom aid partly served as a substitute for formal security guarantees saw that signal diminish.
+Drawing on a number of data sources, I find that the unprecedented attention paid to USAID in 2025 was most concentrated in countries that depend on US foreign aid, have low levels of economic development, are non-allies, and host more US troops. As a whole, these trends portend trouble for America's image abroad, not just in the form of generic media specifically, but targeted in places most in need of aid or where US aid supported America's security goals.
 
 # Motivation
 
-Why should Google search behavior serve as a viable way to track the salience of USAID's closure? There are a few reasons. The first is that, despite what some might assume, Google Trends data is more than an artifact of media coverage. Recent research demonstrates that this data can be used in conflict forecasting [@oswald2026still], and the International Monetary Fund uses it to nowcast macro economic trends [@hamed2026leveraging]. Prior work shows that the relative search volume of issues coincides with variation in public opinion surveys that ask respondents to name what they believe is the most important issue facing their country [@mellon2013and]. USAID's closure is exactly the kind of event that would trigger a change in public assessments of issue importance. It was a substantial policy shock with clear material stakes for aid-recipient populations, making search interest a plausible way to track its salience. Figure 2 makes the material stakes obvious. It shows total US foreign aid obligations and commitments in billions of constant dollars as reported most recently at foreignassistance.gov from the late 1940s to the most recent total for 2026. At no point since the 1940s had total bilateral giving declined to the extent witnessed in 2025 (and thereafter).
+Why should Google search behavior serve as a viable way to track the salience of USAID's closure? There are a few reasons. The first is that, despite what some might assume, Google Trends data is more than an artifact of media coverage. Recent research demonstrates that this data can be used in conflict forecasting [@oswald2026still], and the International Monetary Fund uses it to nowcast macro economic trends [@hamed2026leveraging]. Prior work shows that the relative search volume of issues coincides with variation in public opinion surveys that ask respondents to name what they believe is the most important issue facing their country [@mellon2013and]. USAID's closure is exactly the kind of event that would trigger a change in public assessments of issue importance. It was a substantial policy shock with clear material stakes for aid-recipient populations, making search interest a plausible way to track its salience. 
+
+Figure 2 makes the material stakes obvious. It shows total US foreign aid obligations and commitments in billions of constant dollars as reported most recently at foreignassistance.gov from the late 1940s to the most recent total for 2026. At no point since the 1940s had total bilateral giving declined to the extent witnessed in 2025 (and thereafter).
 
 ```{r}
 #| fig-cap: "**Figure 2**: US aid obligations and commitments to countries in billions of constant dollars, 1946-2026"
 add_fig("us_aid_over_time.png")
 ```
 
-Of course, not all countries had equal reason to notice USAID's closure. Countries that received larger sums of US assistance, whether measured as obligations or disbursements, had more at stake in USAID's closure and so more reason to search for news about it. Likewise for countries with lower economic development. If attention to USAID's closure were unrelated to a country's dependence on US aid or development status, it would suggest that the spike in searches documented in Figure 1 reflect media spectacle in donor and bystander countries rather than genuine concern among the populations aid programs were meant to serve.
+*Alt text: Line chart of total US foreign aid in billions of constant dollars by year from 1946 to 2026, with a dashed line for obligations (the full period) and a solid line for disbursements (from about 2001). Obligations fluctuate between roughly $25 and $85 billion from the late 1940s through the 1990s, then rise to about $60 billion in the 2000s and 2010s. Both series peak in 2022 to 2023, at about $95 billion for obligations and $75 billion for disbursements, and then fall sharply to under $10 billion by 2026, the steepest decline in the series.*
+
+Search interest in USAID, unfortunately, does not capture public sentiment directly, but some limited inferences can be made from other data sources. In spring of 2026, Pew Research ran a wave of its Global Attitudes Survey, for which people in 16 middle-income countries were asked about the impact of US cuts to humanitarian projects [@clancy2026pew]. I cross-referenced the share of respondents who indicated that the impact of these cuts on their country would be negative, positive, uncertain, or zero with the Google Trends index for USAID searches in those countries in 2025. Figure 3 shows the results. Only 16 countries were in the sample, so it is important not to make too much of the data. Nonetheless, it shows some interesting trends. More interest in USAID predicted more negative views of the impact of US aid cuts, but it also predicted more positive views. Overall sentiment remained on net negative, however. At the same time, more interest in USAID predicted less uncertainty about the impact of aid cuts, and less belief that aid cuts would have no impact at all. 
+
+```{r}
+#| fig-cap: "**Figure 3:** Survey responses from 16 middle-income countries collected by Pew Research in its spring 2026 Global Attitudes Survey cross-referenced with Google Trends for USAID in 2025"
+add_fig("pew_by_usaid.png")
+```
+
+*Alt text: Four scatter plots, one per survey response, each plotting the Google Trends index for USAID in 2025 (horizontal axis, 0 to about 55) against the percentage of respondents in each of 16 middle-income countries giving that response about the impact of the US ending most humanitarian aid programs on their country (vertical axis). Each panel has a fitted line. The lines slope upward for "negative" (from about 29% to 41%) and "positive" (from about 13% to 23%), and slope downward for "uncertain" (from about 38% to 29%) and "zero" impact (from about 18% to 7%). One country with a high index value of about 53 anchors the right end of each panel.*
+
+One way to read this pattern is that greater attention paid to USAID in 2025 corresponded with polarizing attitudes outside the US about aid cuts. In retrospect, this is not surprising. At the same time that many policymakers, activists, and academics sounded the alarm about the deleterious consequences of abruptly ending USAID's work, others saw the agency's exit as an opportunity for aid recipients to claim greater agency over their development. On net, negative views on US aid cuts exceed the positive, but either way the consequences for US soft power are undesirable. Those paying more attention to USAID when its work was halted either more firmly thought it was a disaster or were all the happier to see it go. Neither outcome looks good from the US perspective. 
+
+Of course, not all countries had equal reason to notice USAID's closure. Countries that received larger sums of US assistance, whether measured as obligations or disbursements, had more at stake in USAID's closure and more reason to search for news about it. Likewise for countries with lower economic development. If attention to USAID's closure were unrelated to a country's dependence on US aid or development status, it would suggest that the spike in searches documented in Figure 1 reflect media spectacle in donor and bystander countries rather than genuine concern among the populations aid programs were meant to serve.
 
 Other factors linked to US strategic interests and security would also be expected to predict interest in USAID, such as countries hosting US troops where America's presence is already salient in everyday life [@allen2022us]. Research links US troop deployments and US foreign aid, showing that when troops are involved in aid delivery it improves perceptions of the US military and the US government [@flynn2019building]. In these countries, the closure of USAID could trigger greater concern about US retrenchment leading to an increase in search volume for USAID.
 
@@ -84,30 +97,33 @@ Table 1 provides a summary of these predictions. In the next section, I describe
 library(tidyverse)
 
 tbl <- tibble::tribble(
-  ~Predictor, ~Expected, ~Mechanism,
+  ~Predictor, ~"Expected Sign",
   "Aid received (obligations/disbursements)", "Positive",
-  "Countries with more US assistance at stake had more reason to search for news about USAID's closure",
-  "Development Need (lower GDP / higher population)", "Positive",
-  "Countries with greater development need have more at stake and more reason to search for news",
+  "Development", "Negative",
   "US troop presence", "Positive",
-  "Countries hosting US troops experience closure as part of a broader pattern of US retrenchment",
-  "Alliance status (formal defense pact)", "Negative",
-  "Aid partly substitutes for security guarantees among non-allies, so its loss is felt more keenly"
+  "Alliance status (formal defense pact)", "Negative"
 )
 
 tbl_long <- tbl |>
   mutate(row = row_number()) |>
   pivot_longer(-row, names_to = "col", values_to = "text") |>
-  mutate(col = factor(col, levels = c("Predictor", "Expected", "Mechanism")))
+  mutate(col = factor(col, levels = c("Predictor", "Expected Sign")))
 
 ggplot(tbl_long, aes(x = col, y = -row, label = str_wrap(text, 30))) +
-  geom_text(size = 3, hjust = 0, lineheight = 0.9) +
   geom_hline(yintercept = -(1:(nrow(tbl) + 1)) + 0.5, 
              color = "grey80") +
-  geom_vline(xintercept = 4, alpha = 0) +
-  scale_x_discrete(position = "top", expand = c(0, 0)) +
+  geom_text(size = 3, hjust = 0.5, lineheight = 0.9) +
+  geom_tile(
+    data = . %>% filter(col == "Expected Sign"),
+    aes(fill = text),
+    color = "white",
+    show.legend = F,
+    alpha = .4
+  ) +
+  scale_fill_manual(values = c("red3", "forestgreen")) +
+  scale_x_discrete(position = "top") +
   theme_void() +
-  theme(axis.text.x = element_text(face = "bold", size = 10, hjust = 0))
+  theme(axis.text.x = element_text(face = "bold", size = 10, hjust = 0.5))
 ```
 
 # Data and Methods
@@ -118,16 +134,20 @@ The outcome of interest is the 0 to 100 Google Trends index for the search topic
 
 [^1]: Note that given the total search volume size, Google bases its Trends data on random samples of searches rather than the whole universe so that the data can be accessed and downloaded more conveniently.
 
-I estimated a series of OLS regressions of USAID interest on aid received (obligations or disbursements, entered in separate models to avoid collinearity), US troop presence, alliance status, GDP, and population. Standard errors are calculated using bootstrapping with 10,000 iterations rather than assuming homoskedastic, normally distributed errors, given the bounded and irregular distribution of the Google Trends index. Because using Google requires internet access, I present a second set of models that add percent internet users as a covariate to check whether the aid, troop, and alliance associations are artifacts of uneven internet access across countries. 
+I estimated a series of linear regression models of USAID interest on aid received (obligations or disbursements, entered in separate models to avoid collinearity), US troop presence, alliance status, GDP, and population. Standard errors are calculated using bootstrapping with 10,000 iterations rather than assuming homoskedastic, normally distributed errors, given the bounded and irregular distribution of the Google Trends index. Because using Google requires internet access, I present a second set of models that add percent internet users as a covariate to check whether the aid, troop, and alliance associations are artifacts of uneven internet access across countries. 
 
 # Analysis
 
-I now turn to analysis. I start with a descriptive look at the distribution of the Google Trends index for USAID across countries. Figure 3 shows that the distribution of the Google Trends index for USAID in 2025 is heavily right-skewed. Most countries registered comparatively little search interest, while a smaller set of countries drove much higher relative search volume. This is consistent with the idea that the spike documented in Figure 1 was concentrated among certain countries rather than a globally shared event. The question, of course, is whether this distribution follows the patterns hypothesized in the previous discussion.
+<!--
+
+I first will start with a descriptive look at the distribution of the Google Trends index for USAID across countries. Figure 4 shows that the distribution of the Google Trends index for USAID in 2025 is heavily right-skewed. Most countries registered comparatively little search interest, while a smaller set of countries drove much higher relative search volume. This is consistent with the idea that the spike documented in Figure 1 was concentrated among certain countries rather than a globally shared event. The question, of course, is whether this distribution follows the patterns hypothesized in the previous discussion, that is, whether the attention reflects genuine concern about aid cuts rather than media spectacle.
+
+-->
 
 ```{r}
-#| fig-cap: "**Figure 3**: The uneven cross-country distribution of the Google Trends index for the United States Agency for International Development in 2025."
+# #| fig-cap: "**Figure 4**: The uneven cross-country distribution of the Google Trends index for the United States Agency for International Development in 2025."
 
-add_fig("usaid_histogram.png")
+# add_fig("usaid_histogram.png")
 ```
 
 Table 2 reports results from eight regression specifications, all of which include aid obligations or disbursements, GDP, population, troop presence, and alliance status. Each is estimated twice: once on the original data using listwise deletion for missing covariates (Models 1–4) and once on the imputed data, which recovers the roughly 20 countries otherwise dropped for missing values (Models 5–8, labeled "Imputed").
@@ -148,16 +168,11 @@ One might expect that this finding indicates that, at least for aid receipt and 
 add_fig("usaid_by_internet.png")
 ```
 
+*Alt text: Scatter plot of countries, with the percentage of the population using the internet on the horizontal axis (about 10 to 100) and the 2025 Google Trends index for USAID on the vertical axis (0 to 100). A fitted line slopes downward from an index of about 42 at the lowest internet use to about 1 at 100 percent. Countries with low internet use are widely dispersed, with several scoring between 40 and 87, while countries with high internet use cluster tightly near the bottom of the scale, mostly below 20.*
+
 It could also be the case that internet access and search hits are negatively correlated in part due to greater noise among low-access countries. This pattern likewise appears in Figure 4, and it could be an additional source of confounding, artificially increasing average searches for USAID in low-access countries due purely to increased random variation. Table A1 in the online appendix includes regression analyses that truncate the data sample to countries with greater than 50% access, which reduces the sample to 121 countries without imputation, and 141 with imputation. After truncation, the findings for aid obligations and disbursements strengthen, while those for troops, alliances, and GDP weaken (though the sign on the coefficients remains unchanged).
 
-Caveats and all, the overall picture presented by the data does not offer good news for US interests if one accepts the assertion that searches for USAID are negatively coded. Unfortunately, this assumption is hard to test directly because Google does not make sentiment analysis a part of its Google Trends offering. However, some limited inferences can be made by looking at other data sources. In spring of 2026, Pew Research ran a wave of its Global Attitudes Survey, for which people in 16 middle-income countries were asked about the impact of US cuts to humanitarian projects [@clancy2026pew]. I cross-referenced the share of respondents who indicated that the impact of these cuts on their country would be negative, positive, uncertain, or zero with the Google Trends index for USAID searches in those countries in 2025. You can see the results in Figure 5. Only 16 countries were in the sample, so it is important not to make too much of the data. Nonetheless, it shows some interesting trends.
-
-```{r}
-#| fig-cap: "**Figure 5:** Survey responses from 16 middle-income countries collected by Pew Research in its spring 2026 Global Attitudes Survey cross-referenced with Google Trends for USAID in 2025"
-add_fig("pew_by_usaid.png")
-```
-
-More interest in USAID predicted more negative views on the impact of US aid cuts, but it also predicted more positive views. At the same time, more interest in USAID predicted less uncertainty about the impact of aid cuts, and less belief that aid cuts would have no impact at all. One way to read this pattern is that greater attention paid to USAID in 2025 corresponded with polarizing attitudes outside the US about aid cuts. In retrospect, this is not surprising. At the same time that many policymakers, activists, and academics sounded the alarm about the deleterious consequences of abruptly ending USAID's work, other voices saw the agency's exit as an opportunity for aid recipients to claim greater sovereignty over their development. On net, negative views on US aid cuts exceed the positive, but either way the consequences for US soft power are undesirable. Those paying more attention to USAID when its work was halted either more firmly thought it was a disaster or were happier to see it go. Neither outcome looks good from the US perspective.
+Caveats and all, the overall picture presented by the data does not offer good news for US interests if one accepts the assertion that searches for USAID signal polarized and on net negative views of US aid cuts.
 
 # Conclusion
 
@@ -165,8 +180,8 @@ The 2025 announcement of USAID's closure generated an unprecedented spike in glo
 
 Several limitations bear noting. First, the Google Trends index is normalized within each country to that country's own peak search volume. That means the denominator is the number of internet searches in a country rather than something admittedly more desirable, like population. A related problem is that Google Trends are based on the location of searches but cannot guarantee the nationality of those searching. It is possible, though hard to verify, that heightened searches for USAID were driven by NGO or aid-sector professionals living in impacted countries. In addition, the alliance measure relies on values from 2018, the most recent year available, and the troop and macroeconomic data reflect a single cross-section, so I cannot speak to how these relationships evolved over the course of 2025 or whether they hold in other periods. However, given the limited interest in USAID in previous years, one might reasonably assume that prior relationships would have been weak at best.
 
-Finally, and most fundamentally, search interest is a proxy for awareness, not a direct measure of attitudes toward the United States. A country that searched heavily for "USAID" could have done so out of alarm, indifference, or even satisfaction, and this design cannot adjudicate between these interpretations without complementary survey data of the kind used in prior soft-power research [@blair2022foreign; @baldwin2018bypass; @dietrich2019overseas]. However, it is possible to draw indirect inferences by looking at other sources. As summarized in the analysis, Pew data from spring of 2026 cross-referenced with searches for USAID shows that countries that searched more for the agency in 2025 had more polarized and concrete views on US aid cuts, positive or negative. The fact that attention to USAID in the subset of countries where survey data was available predicted a rise in both positive and negative assessments of the effect of US aid cuts is doubly bad for US soft power. On net, negative views on US aid cuts exceed the positive, but either way, those paying more attention to USAID when its work was halted either more firmly thought it was a disaster or were all the happier to see it go. Neither outcome looks good from the US perspective. Other new research points to additional negative consequences, connecting the loss of aid to increased conflict and domestic unrest [@rohner2026aiding], as well as disruptions to the delivery of HIV and maternal health services [@branoff2026global]. Not all this evidence is, as yet, globally representative, but it gives reasons to doubt that increased attention to USAID is positively coded (at least in ways that are advantageous to the US).
+Finally, and most fundamentally, search interest is a proxy for awareness, not a direct measure of attitudes toward the United States. A country that searched heavily for "USAID" could have done so out of alarm, indifference, or even satisfaction, and this design cannot adjudicate between these interpretations without more systematic survey data of the kind used in prior soft-power research [@blair2022foreign; @baldwin2018bypass; @dietrich2019overseas]. However, as summarized in the motivation, Pew data from 16 middle income countries in spring of 2026 cross-referenced with searches for USAID shows that the countries that searched more for the agency in 2025 had more polarized and concrete views on US aid cuts, positive or negative. The fact that attention to USAID in the subset of countries where survey data was available predicted a rise in both positive and negative assessments of the effect of US aid cuts is doubly bad for US soft power. On net, negative views on US aid cuts exceed the positive, but either way, those paying more attention to USAID when its work was halted either more firmly thought it was a disaster or were all the happier to see it go. Neither outcome looks good from the US perspective. This is in line with a recent AidData survey of leaders in the Global South, fielded in the first months of the second Trump administration, which finds that US aid cuts and other economic sticks carried reputational costs for the United States [@custer2026price]. Other new research points to additional negative consequences, connecting the loss of aid to increased conflict and domestic unrest [@rohner2026aiding], as well as disruptions to the delivery of HIV and maternal health services [@branoff2026global]. Not all this evidence is, as yet, globally representative, but it gives reasons to doubt that increased attention to USAID is positively coded (at least in ways that are advantageous to the US).
 
-Overall, my analysis suggests negative implications for US soft power. Prior work on foreign aid and donor image finds that USAID's outreach and branding efforts have had mixed success in raising the agency's profile among recipient populations [@dietrich2018foreign; @dreher2024aid]. The present study suggests that it took the agency's dismantling, not its work, to draw substantial attention from the populations it served. This attention concentrated disproportionately among low-income, aid-dependent, non-allied, troop-hosting countries. The United States arguably has the most interest in cultivating goodwill in its aid recipients, those hosting troops [@flynn2019building; @allen2022us], and those where aid substituted for formal security guarantees [@zhang2024does]. The shock of US aid cuts likely undid a great deal of progress in generating a positive image of the US in a very short amount of time.
+Overall, this analysis suggests negative implications for US soft power. Prior work on foreign aid and donor image finds that USAID's outreach and branding efforts have had mixed success in raising the agency's profile among recipient populations [@dietrich2018foreign; @dreher2024aid]. The present study suggests that it took the agency's dismantling, not its work, to draw substantial attention from the populations it served. This attention concentrated disproportionately among low-income, aid-dependent, non-allied, troop-hosting countries. The United States arguably has the most interest in cultivating goodwill in its aid recipients, those hosting troops [@flynn2019building; @allen2022us], and those where aid substituted for formal security guarantees [@zhang2024does]. The shock of US aid cuts likely undid a great deal of progress in generating a positive image of the US in a very short amount of time.
 
 # References
